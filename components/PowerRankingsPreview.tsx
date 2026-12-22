@@ -23,7 +23,7 @@ export function PowerRankingsPreview({fallback,variant="default",autoRefresh=tru
   if(variant==="homeCalm")return <article className="homeCalmPower">
     <header><div><span>{live?.modelLabel||modelLabel||"2026 preseason model"}</span><h3>Power rankings</h3></div><Link href="/power-rankings">All 10 →</Link></header>
     <div>{rankings.map((team,index)=><Link href={`/franchises/${team.franchiseId}`} key={team.franchiseId}>
-      <i>{String(index+1).padStart(2,"0")}</i><div><b>{team.franchise}</b><small>{team.tier} · {team.strength.label}</small></div><strong>{team.score}</strong>
+      <i>{String(index+1).padStart(2,"0")}</i><div><b>{team.franchise}</b><small>{team.movement? <strong className="gdMove">{team.movement>0?"↑":"↓"}{Math.abs(team.movement)} </strong>:null}{team.tier} · {team.strength.label}</small></div><strong>{team.score}</strong>
     </Link>)}</div>
     <footer>Updated from the same model used throughout the league dashboard.</footer>
   </article>;

@@ -12,7 +12,7 @@ function officialGamesPlayed(rosters:any[]){
 }
 function completedWeekFromSnapshot(snapshot:any,rows:any[]){
   const officialGames=officialGamesPlayed(snapshot.rosters??[]);
-  if(officialGames>0)return Math.min(14,officialGames);
+  if(snapshot.feed||officialGames>0||snapshot.rosters?.some((r:any)=>r.settings?.wins!=null))return Math.min(14,officialGames);
   const stateWeek=Number(snapshot.nfl_state?.week);
   if(Number.isFinite(stateWeek)&&stateWeek>0)return Math.min(14,Math.max(0,stateWeek-1));
   const weeks=[...new Set(rows.map((row:any)=>Number(row.week)).filter((week:number)=>week>0&&week<=14))];
@@ -23,17 +23,17 @@ function completedWeekFromSnapshot(snapshot:any,rows:any[]){
 }
 function teamRecordFromGames(id:string,rows:any[]){
   let wins=0,losses=0,ties=0;
-  const games=rows.filter((row)=>row.franchise_id===id&&Number(row.points)>0);
+  const games=rows.filter((row)=>row.franchise_id===id&&row.points!=null);
   for(const game of games){
-    const opponent=rows.find((row)=>Number(row.week)===Number(game.week)&&row.matchup_id===game.matchup_id&&row.franchise_id!==id&&Number(row.points)>0);
+    const opponent=rows.find((row)=>Number(row.week)===Number(game.week)&&row.matchup_id===game.matchup_id&&row.franchise_id!==id&&row.points!=null);
     if(!opponent)continue;
     if(Number(game.points)>Number(opponent.points))wins++; else if(Number(game.points)<Number(opponent.points))losses++; else ties++;
   }
   return {wins,losses,ties};
 }
 function streakFor(id:string,rows:any[]){
-  const games=rows.filter((row)=>row.franchise_id===id&&Number(row.points)>0).sort((a,b)=>Number(b.week)-Number(a.week));
-  const results=games.map((game)=>{const opponent=rows.find((row)=>Number(row.week)===Number(game.week)&&row.matchup_id===game.matchup_id&&row.franchise_id!==id&&Number(row.points)>0);return !opponent?"":Number(game.points)>Number(opponent.points)?"W":Number(game.points)<Number(opponent.points)?"L":"T";}).filter(Boolean);
+  const games=rows.filter((row)=>row.franchise_id===id&&row.points!=null).sort((a,b)=>Number(b.week)-Number(a.week));
+  const results=games.map((game)=>{const opponent=rows.find((row)=>Number(row.week)===Number(game.week)&&row.matchup_id===game.matchup_id&&row.franchise_id!==id&&row.points!=null);return !opponent?"":Number(game.points)>Number(opponent.points)?"W":Number(game.points)<Number(opponent.points)?"L":"T";}).filter(Boolean);
   if(!results.length)return "—"; const first=results[0]; let count=0; for(const result of results){if(result!==first)break;count++;} return `${first}${count}`;
 }
 
@@ -42,18 +42,19 @@ export function buildLeagueDashboard(snapshot:any,power:PowerRanking[],franchise
   const rows=snapshot.matchups??[]; const powerById=new Map(power.map((team)=>[team.franchiseId,team]));
   const completedWeek=completedWeekFromSnapshot(snapshot,rows);
   const scheduledWeeks=rows.filter((row:any)=>Number(row.week)>completedWeek).map((row:any)=>Number(row.week));
-  const currentWeek=Math.min(14,Math.max(1,scheduledWeeks.length?Math.min(...scheduledWeeks):completedWeek+1));
+  const currentWeek=snapshot.feed?.week??Math.min(14,Math.max(1,scheduledWeeks.length?Math.min(...scheduledWeeks):completedWeek+1));
+  const finals=rows.filter((row:any)=>Number(row.week)<=completedWeek);
   const standings:LiveStanding[]=(snapshot.rosters??[]).filter((roster:any)=>roster.franchise_id).map((roster:any):LiveStanding=>{
-    const franchise=franchises.find((item)=>item.id===roster.franchise_id); const calculated=teamRecordFromGames(roster.franchise_id,rows); const settings=roster.settings??{};
+    const franchise=franchises.find((item)=>item.id===roster.franchise_id); const calculated=teamRecordFromGames(roster.franchise_id,finals); const settings=roster.settings??{};
     const hasOfficial=Number(settings.wins??0)+Number(settings.losses??0)+Number(settings.ties??0)>0;
     const ranking=powerById.get(roster.franchise_id);
-    return {franchiseId:roster.franchise_id,franchise:franchise?.name??roster.franchise??roster.franchise_id,manager:franchise?.current_manager??"—",wins:hasOfficial?Number(settings.wins??0):calculated.wins,losses:hasOfficial?Number(settings.losses??0):calculated.losses,ties:hasOfficial?Number(settings.ties??0):calculated.ties,points:rosterPoints(settings)||rows.filter((row:any)=>row.franchise_id===roster.franchise_id).reduce((sum:number,row:any)=>sum+Number(row.points??0),0),power:ranking?.score??50,powerRank:ranking?.rank??10,streak:streakFor(roster.franchise_id,rows)};
+    return {franchiseId:roster.franchise_id,franchise:franchise?.name??roster.franchise??roster.franchise_id,manager:franchise?.current_manager??"—",wins:hasOfficial?Number(settings.wins??0):calculated.wins,losses:hasOfficial?Number(settings.losses??0):calculated.losses,ties:hasOfficial?Number(settings.ties??0):calculated.ties,points:rosterPoints(settings)||finals.filter((row:any)=>row.franchise_id===roster.franchise_id).reduce((sum:number,row:any)=>sum+Number(row.points??0),0),power:ranking?.score??50,powerRank:ranking?.rank??10,streak:streakFor(roster.franchise_id,finals)};
   });
-  standings.sort((a,b)=>b.wins-a.wins||b.ties-a.ties||b.points-a.points||a.powerRank-b.powerRank);
+  standings.sort((a,b)=>2*(b.wins-a.wins)+b.ties-a.ties||b.points-a.points||a.powerRank-b.powerRank);
   const byId=new Map(standings.map((team)=>[team.franchiseId,team]));
   const grouped=new Map<string,any[]>();
   for(const row of rows){if(!row.franchise_id||row.matchup_id==null)continue;const key=`${row.week}-${row.matchup_id}`;grouped.set(key,[...(grouped.get(key)??[]),row]);}
-  const matchups=[...grouped.entries()].filter(([,pair])=>pair.length===2).map(([key,pair]):LiveMatchup=>({week:Number(pair[0].week),matchupId:key,home:byId.get(pair[0].franchise_id)!,away:byId.get(pair[1].franchise_id)!,homePoints:Number(pair[0].points??0),awayPoints:Number(pair[1].points??0),complete:Number(pair[0].week)<=completedWeek})).filter((game)=>game.home&&game.away).sort((a,b)=>a.week-b.week||a.matchupId.localeCompare(b.matchupId));
+  const matchups=[...grouped.entries()].filter(([,pair])=>pair.length===2).map(([key,pair]):LiveMatchup=>({week:Number(pair[0].week),matchupId:key,home:byId.get(pair[0].franchise_id)!,away:byId.get(pair[1].franchise_id)!,homePoints:Number(pair[0].points??0),awayPoints:Number(pair[1].points??0),complete:Number(pair[0].week)<=completedWeek||(Number(pair[0].week)>14&&(Number(pair[0].week)<currentWeek||snapshot.feed?.finished)&&Number(pair[0].week)<=snapshot.feed?.lastScored)})).filter((game)=>game.home&&game.away).sort((a,b)=>a.week-b.week||a.matchupId.localeCompare(b.matchupId));
   const completed=matchups.filter((game)=>game.complete); const latest=completed.filter((game)=>game.week===completedWeek);
   const topGame=[...latest].sort((a,b)=>Math.max(b.homePoints,b.awayPoints)-Math.max(a.homePoints,a.awayPoints))[0];
   const closeGame=[...latest].sort((a,b)=>Math.abs(a.homePoints-a.awayPoints)-Math.abs(b.homePoints-b.awayPoints))[0];
@@ -64,7 +65,12 @@ export function buildLeagueDashboard(snapshot:any,power:PowerRanking[],franchise
     {label:"Closest finish",value:closeGame?`${closeGame.home.franchise} vs ${closeGame.away.franchise}`:"Not played",detail:closeGame?`${Math.abs(closeGame.homePoints-closeGame.awayPoints).toFixed(2)}-point margin`:"Appears after Week 1"},
     {label:"Hottest team",value:hot?.franchise??"No streak yet",detail:hot?`${hot.streak} current streak`:"The race starts in Week 1"}
   ];
-  const activity=[...(snapshot.trades??[]).map((trade:any)=>({type:"Trade",title:(trade.sides??[]).map((side:any)=>side.franchise).filter(Boolean).join(" ↔ ")||"Completed trade",detail:`Week ${trade.week??"—"} · ${(trade.sides??[]).reduce((sum:number,side:any)=>sum+(side.players_received?.length??0),0)} players moved`,time:Number(trade.created_at_ms??trade.created??0)})),...(snapshot.transactions??[]).filter((tx:any)=>tx.type!=="trade"&&tx.status==="complete").map((tx:any)=>({type:tx.type==="waiver"?"Waiver":"Move",title:`${tx.type==="waiver"?"Waiver claim":"Roster move"}`,detail:`${(tx.adds??[]).length} added · ${(tx.drops??[]).length} dropped`,time:Number(tx.created_at_ms??tx.created??0)}))].sort((a,b)=>b.time-a.time).slice(0,6);
+  const playerName=(id:string)=>snapshot.feed?.names?.[id]?.name;
+  const moveDetail=(tx:any)=>["adds","drops"].map((key)=>{
+    const names=(tx[key]??[]).map((p:any)=>playerName(p.player_id)).filter(Boolean);
+    return tx[key]?.length?(key==="adds"?"Added ":"Dropped ")+(names.join(", ")||tx[key].length):"";
+  }).filter(Boolean).join(" · ");
+  const activity=[...(snapshot.trades??[]).map((trade:any)=>({type:"Trade",title:(trade.sides??[]).map((side:any)=>side.franchise).filter(Boolean).join(" ↔ ")||"Completed trade",detail:(trade.sides??[]).flatMap((s:any)=>s.players_received??[]).map(playerName).filter(Boolean).join(", ")||`Week ${trade.week??"—"} · ${(trade.sides??[]).reduce((sum:number,side:any)=>sum+(side.players_received?.length??0),0)} players moved`,time:Number(trade.created_at_ms??trade.created??0)})),...(snapshot.transactions??[]).filter((tx:any)=>tx.type!=="trade"&&tx.status==="complete").map((tx:any)=>({type:tx.type==="waiver"?"Waiver":"Move",title:`${tx.type==="waiver"?"Waiver claim":"Roster move"}`,detail:moveDetail(tx)||`${(tx.adds??[]).length} added · ${(tx.drops??[]).length} dropped`,time:Number(tx.created_at_ms??tx.created??0)}))].sort((a,b)=>b.time-a.time).slice(0,6);
   return {available:true,syncedAt:snapshot.synced_at??null,currentWeek,completedWeek,standings,matchups,awards,activity};
 }
 
@@ -96,7 +102,7 @@ function remainingSchedule(dashboard:LeagueDashboard){
   return schedule;
 }
 export function simulatePlayoffOdds(dashboard:LeagueDashboard,iterations=5000,boostId="",boost=0):PlayoffOdds[]{
-  const teams=dashboard.standings; if(!teams.length)return [];
+  const teams=dashboard.standings; if(teams.length<6)return [];
   const schedule=remainingSchedule(dashboard); const byId=new Map(teams.map((team)=>[team.franchiseId,team]));
   const totals=new Map(teams.map((team)=>[team.franchiseId,{playoff:0,bye:0,first:0,champion:0,wins:0}])); const random=rng(26072026+iterations+boost*17);
   for(let run=0;run<iterations;run++){

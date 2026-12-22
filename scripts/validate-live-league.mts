@@ -48,3 +48,32 @@ assert.equal(merged.regular_standings.filter((row:any)=>row.season===2026).lengt
 assert.equal(merged.weekly_games.filter((row:any)=>row.season===2026).length,10);
 assert.equal(mergeLiveFranchiseData(merged,dashboard,snapshot),merged,"A certified 2026 archive must prevent live double-counting.");
 console.log({live_teams:dashboard.standings.length,simulations:1000,playoff_slots:6,award_races:awards.playerRaces.length+awards.managerRaces.length,live_franchise_records:merged.franchise_metrics.length});
+
+import {mergeScores,matchupInfo,ifScoresHold,highlights} from "../lib/gameDay.ts";
+const feed={
+  week:2,rosters,teams:{TST:"in"},names:{P1:{name:"First",team:"TST",position:"QB"},B:{name:"Backup",position:"QB"}},
+  matchups:matchups.slice(10).map((row,i)=>({...row,roster_id:franchises.findIndex(f=>f.id===row.franchise_id)+1,
+    points:i===0?0:10,starters:i===0?["P1"]:[],players:i===0?["P1","B"]:[],players_points:{P1:0,B:18}})),
+  transactions:[],trades:[],bracket:[]
+};
+const combined=mergeScores(snapshot,feed);
+const scoring=buildLeagueDashboard(combined,power,franchises);
+const games=scoring.matchups.filter(g=>g.week===2);
+assert.equal(games.length,5);
+assert.equal(matchupInfo(combined,games[0]).status,"Live");
+assert.equal(matchupInfo(combined,games[0]).home.remaining,1);
+assert.equal(highlights(combined,games).bench[0].gain,18);
+assert.equal(scoring.completedWeek,1);
+assert.equal(scoring.standings[0].streak,"W1");
+const held=ifScoresHold(scoring);
+assert.equal(held.standings.filter(t=>t.ties===1).length,8);
+assert.equal(scoring.standings.filter(t=>t.ties===1).length,0);
+const corrected=mergeScores(combined,{...feed,matchups:feed.matchups.map(row=>({...row,points:9}))});
+assert.equal(corrected.matchups.length,20);
+assert.equal(corrected.matchups.at(-1).points,9);
+const postseason=buildLeagueDashboard({...combined,feed:{week:16,lastScored:15},rosters:rosters.map(r=>({...r,settings:{wins:7,losses:7}})),matchups:feed.matchups.map(row=>({...row,week:15}))},power,franchises);
+assert.equal(postseason.currentWeek,16);
+assert.equal(postseason.completedWeek,14);
+assert.equal(postseason.matchups[0].complete,true);
+assert.equal(ifScoresHold(postseason),postseason);
+console.log("Game Day scoring, playoff separation, corrections and lineup checks passed.");

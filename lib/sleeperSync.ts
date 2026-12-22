@@ -12,7 +12,7 @@ const identityAliases: Record<string, string> = {
   elieoj: "F02", elie: "F02", blow: "F02",
   sammyreghini: "F03", sammy: "F03",
   imikhli414: "F04", isaac: "F04",
-  jmikhli: "F05", jacob: "F05", tzvi: "F05", jickli: "F05",
+  zvibawabeh: "F05", jmikhli: "F05", jacob: "F05", tzvi: "F05", jickli: "F05",
   woodjablowme: "F06", fucknickchubb: "F06", usher: "F06",
   joshgorb: "F07", gorb: "F07", josh: "F07", teddy: "F07",
   haimyboolbool: "F08", nathansiddd: "F08", haimy: "F08", nathan: "F08",
@@ -82,7 +82,7 @@ async function loadCommissionerOverrides() {
   return {userById,aliasMap,rosterMap};
 }
 
-function mapUsers(users: any[], saved:{userById:Record<string,string>;aliasMap:Record<string,string>}) {
+export function mapUsers(users: any[], saved:{userById:Record<string,string>;aliasMap:Record<string,string>}) {
   const userToFranchise: Record<string,string> = {};
   const unresolved: any[] = [];
   const mappedUsers = users.map((user) => {
@@ -107,7 +107,7 @@ function mapUsers(users: any[], saved:{userById:Record<string,string>;aliasMap:R
   return { mappedUsers, userToFranchise, unresolved };
 }
 
-function buildRosterMap(rosters: any[], userToFranchise: Record<string,string>, savedRosterMap:Record<string,string>) {
+export function buildRosterMap(rosters: any[], userToFranchise: Record<string,string>, savedRosterMap:Record<string,string>) {
   const rosterToFranchise: Record<string,string> = {};
   const unresolved: any[] = [];
   const mappedRosters = rosters.map((roster) => {
@@ -123,7 +123,7 @@ function buildRosterMap(rosters: any[], userToFranchise: Record<string,string>, 
   return { mappedRosters, rosterToFranchise, unresolved };
 }
 
-function mapTransactions(weeks: any[][], rosterToFranchise: Record<string,string>) {
+export function mapTransactions(weeks: any[][], rosterToFranchise: Record<string,string>) {
   const mapped: any[] = [];
   const mappedTrades: any[] = [];
   weeks.flat().forEach((tx) => {

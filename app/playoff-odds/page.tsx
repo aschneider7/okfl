@@ -5,12 +5,21 @@ import Link from "next/link";
 import {Page,Loading} from "@/components/Page";
 import {useData} from "@/components/DataProvider";
 import {useLeagueDashboard} from "@/components/useLeagueDashboard";
+import {Bracket} from "@/components/GameDay";
 import {simulatePlayoffOdds} from "@/lib/liveLeague";
 
 export default function PlayoffOdds(){
-  const {data}=useData(); const {dashboard,loading}=useLeagueDashboard(data); const [iterations,setIterations]=useState(5000); const [boostTeam,setBoostTeam]=useState(""); const [boost,setBoost]=useState(0);
+  const {data}=useData(); const {dashboard,loading,snapshot}=useLeagueDashboard(data); const [iterations,setIterations]=useState(5000); const [boostTeam,setBoostTeam]=useState(""); const [boost,setBoost]=useState(0);
   const odds=useMemo(()=>simulatePlayoffOdds(dashboard,iterations,boostTeam,boost),[dashboard,iterations,boostTeam,boost]); if(!data||loading)return <Loading/>;
   if(!dashboard.available)return <Page title="Playoff Odds Simulator" subtitle="Run Sleeper Sync once to activate the 2026 playoff race."><section className="liveEmpty"><h2>Live season data required.</h2><Link href="/commissioner">Open Commissioner →</Link></section></Page>;
+  if(dashboard.completedWeek===14)return <Page title="Playoff tracker" subtitle="The regular season is complete. Follow the official Sleeper bracket.">
+    <Bracket snapshot={snapshot} dashboard={dashboard}/>
+    <section className="gdPanel"><h2>Regular-season finish</h2>
+      {dashboard.standings.map((t,i)=><div key={t.franchiseId} className="gdLine"><b>{i+1}. {t.franchise}</b><span>{t.wins}–{t.losses}{t.ties?"–"+t.ties:""}</span><strong>{i<2?"Bye":i<6?"Qualified":"Out"}</strong></div>)}
+      <Link href="/live-league">Game Day scores →</Link>
+    </section>
+  </Page>;
+  if(!odds.length)return <Page title="Playoff Odds"><p>Waiting for the full league roster.</p></Page>;
   const favorite=odds[0];
   return <Page title="Playoff Odds Simulator" subtitle="Simulate the remaining regular season and playoffs using live records, points, schedule, and current OKFL Power Rankings.">
     <section className="oddsHero"><div><span className="eyebrow">{iterations.toLocaleString()} season simulations · through Week {dashboard.completedWeek}</span><h2>{favorite?.franchise} has the inside track.</h2><p>Every run resolves the remaining schedule, applies points-based tiebreakers, seeds six playoff teams, and plays through the championship.</p></div><div><span>Playoff favorite</span><b>{favorite?.playoff.toFixed(1)}%</b><small>{favorite?.champion.toFixed(1)}% title chance</small></div></section>

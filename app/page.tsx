@@ -1,5 +1,6 @@
 "use client";
 
+import {ScoreStrip,Deadlines,FranchiseBrief} from "@/components/GameDay";
 import {LeagueRefresh} from "@/components/LeagueRefresh";
 import Link from "next/link";
 import {useAuth} from "@/components/AuthProvider";
@@ -11,7 +12,7 @@ import {PowerRankingsPreview} from "@/components/PowerRankingsPreview";
 import {useLeagueDashboard} from "@/components/useLeagueDashboard";
 
 const quickLinks=[
-  {href:"/live-league",label:"Live League",detail:"Scores, matchups, standings"},
+  {href:"/live-league",label:"Game Day",detail:"Scores, matchups, standings"},
   {href:"/playoff-odds",label:"Playoff Odds",detail:"Simulate every remaining path"},
   {href:"/trades",label:"Trade Center",detail:"Build and evaluate a deal"},
   {href:"/mock-draft",label:"Draft Room",detail:"Practice against the OKFL market"},
@@ -20,7 +21,7 @@ const quickLinks=[
 export default function Home(){
   const {data}=useData();
   const {account}=useAuth();
-  const {dashboard,power:livePower,status,modelLabel,loading}=useLeagueDashboard(data);
+  const {dashboard,power:livePower,status,modelLabel,loading,snapshot}=useLeagueDashboard(data);
   if(!data)return <Loading/>;
 
   const archiveSeason=2025;
@@ -31,7 +32,7 @@ export default function Home(){
   const standings=dashboard.available
     ?dashboard.standings.slice(0,5).map((team,index)=>({rank:index+1,franchise_id:team.franchiseId,franchise:team.franchise,record:`${team.wins}-${team.losses}${team.ties?`-${team.ties}`:""}`,points:team.points}))
     :archiveStandings;
-  const standingsLabel=dashboard.available?`2026 live table · Week ${dashboard.currentWeek}`:`${archiveSeason} final table`;
+  const standingsLabel=dashboard.available?`2026 standings · Through Week ${dashboard.completedWeek}`:`${archiveSeason} final table`;
   const scores=[...data.weekly_games].sort((a:any,b:any)=>Number(b.score)-Number(a.score));
   const record=scores[0];
   const archiveTrades=[...data.trade_analysis]
@@ -49,6 +50,7 @@ export default function Home(){
     :archiveTrades.map((trade:any)=>({title:tradeTitle(trade),detail:tradeDetail(trade),meta:`${trade.season} · Week ${trade.week||"—"}`}));
 
   return <div className="homeCalm">
+    <ScoreStrip dashboard={dashboard} snapshot={snapshot}/>
     <section className="homeCalmHero">
       <div className="homeCalmLead">
         <span className="homeCalmKicker"><i/>2026 league headquarters</span>
@@ -56,12 +58,12 @@ export default function Home(){
         <p>Follow the playoff race, check your matchup, or build your next trade.</p>
         <div className="homeCalmActions">
           <Link href={accountHref}>{accountLabel}<span>→</span></Link>
-          <Link href="/live-league">View Live League</Link>
+          <Link href="/live-league">Open Game Day</Link>
         </div>
       </div>
       <aside className="homeCalmSnapshot" aria-label="League snapshot">
         <header><span>League snapshot</span><small>{dashboard.available?`Live · Week ${dashboard.currentWeek}`:loading?"Checking…":"Archive"}</small></header>
-        <div className="homeCalmLeader"><span>Power ranking leader</span><b>{powerLeader?.franchise||"—"}</b><small>{powerLeader?`${powerLeader.score} power score · ${powerLeader.tier}`:"Rankings awaiting data"}</small></div>
+        {dashboard.standings.some(t=>t.franchiseId===account?.franchiseId)?<FranchiseBrief dashboard={dashboard} franchiseId={account?.franchiseId}/>:<div className="homeCalmLeader"><span>Power ranking leader</span><b>{powerLeader?.franchise||"—"}</b><small>{powerLeader?`${powerLeader.score} power score · ${powerLeader.tier}`:"Rankings awaiting data"}</small></div>}
         <dl>
           <div><dt>Format</dt><dd>2QB PPR</dd></div>
           <div><dt>Teams</dt><dd>{data.franchises.length}</dd></div>
@@ -71,11 +73,12 @@ export default function Home(){
       </aside>
     </section>
 
+    <Deadlines/>
     <section className="homeCalmSearch" id="league-search" aria-label="Search league history"><SearchHome/></section>
 
     <nav className="homeCalmQuick" aria-label="League tools">
       {quickLinks.map((item,index)=><Link href={item.href} key={item.href}>
-        <i>{String(index+1).padStart(2,"0")}</i><span><b>{item.label}</b><small>{item.detail}</small></span><em>→</em>
+        <i>{String(index+1).padStart(2,"0")}</i><span><b>{index===1&&dashboard.completedWeek===14?"Playoff tracker":item.label}</b><small>{index===1&&dashboard.completedWeek===14?"Bracket and final standings":item.detail}</small></span><em>→</em>
       </Link>)}
     </nav>
 
@@ -87,11 +90,11 @@ export default function Home(){
     <section className="homeCalmNow">
       <div className="homeCalmStories">
         <Link href="/weekly-recap" className="homeCalmStory primary">
-          <span>Weekly recap</span><h3>The week, explained.</h3><p>Matchup stories, standout performances, standings movement, and playoff implications.</p><b>Read the latest recap →</b>
+          <span>Weekly recap</span><h3>{dashboard.completedWeek?`Week ${dashboard.completedWeek} in review`:"The week, explained."}</h3><p>{dashboard.completedWeek&&dashboard.awards[1]?.value!=="Not played"?dashboard.awards[1]?.value+" · "+dashboard.awards[1]?.detail:"Matchup stories, standout performances and playoff implications."}</p><b>Read the latest recap →</b>
         </Link>
         <div className="homeCalmStoryPair">
           <Link href="/league-awards" className="homeCalmStory"><span>Awards race</span><h3>Who is leading?</h3><p>Follow every player and manager award.</p><b>View the ballot →</b></Link>
-          <Link href="/playoff-odds" className="homeCalmStory"><span>Postseason model</span><h3>Every path counts.</h3><p>See each franchise’s route to the playoffs.</p><b>Run the simulator →</b></Link>
+          <Link href="/playoff-odds" className="homeCalmStory"><span>Postseason model</span><h3>{dashboard.completedWeek===14?"The playoff field is set.":"Every path counts."}</h3><p>{dashboard.completedWeek===14?"Follow the race for the championship.":"See each franchise’s route to the playoffs."}</p><b>{dashboard.completedWeek===14?"View the bracket":"Run the simulator"} →</b></Link>
         </div>
       </div>
       <PowerRankingsPreview fallback={power} variant="homeCalm" autoRefresh={false} modelLabel={modelLabel}/>

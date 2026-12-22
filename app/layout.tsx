@@ -18,6 +18,7 @@ import "./ui-refinement.css";
 import "./front-office-suite.css";
 import "./okfl-v9.css";
 import "./draft-day.css";
+import "./game-day.css";
 import {AppShell} from "@/components/AppShell";
 import {DataProvider} from "@/components/DataProvider";
 import {AuthProvider} from "@/components/AuthProvider";
