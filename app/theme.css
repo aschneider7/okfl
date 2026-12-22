@@ -180,3 +180,27 @@ a,button,input,select,textarea,summary{-webkit-tap-highlight-color:transparent}
   .field{height:40px}
 }
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+:is(.timeSummaryGrid,#_#_#_#_)>article{background:#fff!important;border:1px solid var(--rule)!important}
+:is(.timeSummaryGrid,#_#_#_#_)>article>:is(span,small,p){color:var(--v9-muted)!important}
+:is(.timeSummaryGrid,#_#_#_#_)>article>strong{color:var(--v9-ink)!important}
+
+/* older boxes: hairlines instead of black outlines */
+:is(.tradeTeamContext,.recapToolbar,.recapEditionAutomatic,.calendarMessage,.leagueCommsGate,.profileTags em,.awardRace,.managerRace,.powerTeam,.powerRail>section,.liveAwards>article,.authMarks span,#_#_#_){border-color:var(--rule)!important;box-shadow:none!important}
+:is(.powerTeam.top-1,#_#_#_){background:#fff!important;border-color:var(--gold)!important}
+:is(.clinchBoard>article,.clinchBoard>header,#_#_#_){opacity:1!important;min-width:0!important}
+:is(.timeSummaryGrid>article>b,#_#_#_#_){color:var(--v9-ink)!important}
+:is(.recapEditionAutomatic,.commissionerArticle section>span,.commissionerArticle header div>span,#_#_#_){font-size:14px!important}
+:is(.reportRow summary small,#_#_#_){white-space:nowrap}
+@media(max-width:760px){
+  :is(.clinchBoard>header,#_#_#_){display:none!important}
+  :is(.clinchBoard>article,#_#_#_){grid-template-columns:26px minmax(0,1fr) auto!important;padding:12px 0!important}
+  :is(.clinchBoard>article>strong,.clinchBoard>article>span:not(:first-child),.clinchBoard>article>div~div,#_#_#_){display:none!important}
+  :is(.compareGrid b,#_#_#_){font-size:17px!important;white-space:nowrap}
+  :is(.reportRow summary,#_#_#_){grid-template-columns:36px minmax(0,1fr) auto auto 14px!important;gap:10px!important}
+}
+:is(.pageHead p,.page>header p,#_#_#_){margin-left:0!important;margin-right:0!important;text-align:left!important;max-width:70ch!important}
+:is(.pageHead,#_#_#_){display:block!important}
+:is(.gdPanel+.gdPanel,#_#_#_){margin-top:0}
+.gdPanel .gdLine>b{flex:1 1 0;min-width:0}
+.gdPanel .gdLine>span{min-width:76px;text-align:right}
+.gdPanel .gdLine>span+strong{min-width:112px;text-align:right}

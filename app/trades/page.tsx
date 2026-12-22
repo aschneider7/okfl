@@ -139,10 +139,6 @@ export default function TradesPage() {
   }
 
   return <Page title="Trade Center" subtitle="Model players, keeper value, draft capital, and each franchise’s competitive window.">
-    <section className="tradeCenterHero"><div><span className="eyebrow">Trade Machine 2.0</span><h2>Build for the team you actually have</h2>
-      <p>Compare current PPR value, keeper surplus, draft capital, positional needs, and contender-versus-retooling fit. Every adjustment is explained.</p></div>
-      <div className="tradeHeroStats"><div><b>{data.trade_analysis.length}</b><span>Trades</span></div><div><b>17</b><span>Pick rounds</span></div><div><b>3</b><span>Team windows</span></div></div></section>
-
     <section className="tradeAnalyzer">
       <header><div><span className="eyebrow">Front-office lab</span><h2>Build your trade</h2></div><div className="tradeHeaderActions">
         <button type="button" className="secondary" onClick={shareScenario}>Share</button><button type="button" disabled={analyzing} onClick={analyze}>{analyzing ? "Analyzing…" : "Analyze trade"}</button>

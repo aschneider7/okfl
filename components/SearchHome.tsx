@@ -756,7 +756,7 @@ export function SearchHome() {
       <section className="searchHero scoutSearch">
         <div className="searchHeroInner">
           <h2>Search league history</h2>
-          <p>Look up any player, trade, rivalry or season since 2022.</p>
+          <p>Look up any player, trade, rivalry or season since 2021.</p>
 
           <div className="predictiveSearch">
             <div className="searchControls">

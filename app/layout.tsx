@@ -23,6 +23,7 @@ import "./draft-day.css";
 import "./game-day.css";
 import "./clubhouse.css";
 import "./theme.css";
+import "./readable.css";
 import {AppShell} from "@/components/AppShell";
 import {DataProvider} from "@/components/DataProvider";
 import {AuthProvider} from "@/components/AuthProvider";

@@ -33,20 +33,7 @@ function View() {
     .filter((group) => group.rules.length);
 
   return (
-    <Page title="Official Rulebook" subtitle="The complete OKFL constitution, organized for quick commissioner and manager reference.">
-      <section className="rulesHero">
-        <div>
-          <span className="eyebrow">League constitution</span>
-          <h2>{rules.length} official rules</h2>
-          <p>Search the rulebook, browse by category, and expand individual rules for a cleaner reading experience.</p>
-        </div>
-        <div className="rulesHeroMarks">
-          <div><b>{categories.length}</b><span>Categories</span></div>
-          <div><b>v{rulebookVersion}</b><span>Rulebook</span></div>
-          <div><b>$100</b><span>League entry</span></div>
-        </div>
-      </section>
-
+    <Page title="Official Rulebook" subtitle={`${rules.length} rules, version ${rulebookVersion}`}>
       <section className="card rulesToolbar">
         <label className="rulesSearch"><span>Search rulebook</span><input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Keeper cost, trades, playoffs…" /></label>
         <div className="ruleCategoryTabs">

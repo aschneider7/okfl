@@ -25,7 +25,7 @@ export function ReportCards({rows,week}:{rows:Reports;week:number}){
     <p>Open a grade to see the lineup changes and player contributions behind it.</p>
     {rows.map(r=><details className="reportRow" key={r.team.franchiseId}>
       <summary><strong>{r.letter}</strong><b>{r.team.franchise}<small>{r.team.manager}</small></b>
-        <span>{r.efficiency!=null?r.efficiency.toFixed(1)+"%":"—"}<small>Efficiency</small></span>
+        <span>{r.efficiency!=null?r.efficiency.toFixed(1)+"%":"—"}<small>Best lineup</small></span>
         <span>{r.lost?.toFixed(2)??"—"}<small>Missed pts</small></span><i>+</i>
       </summary>
       <div><p>{r.score.toFixed(2)} vs {r.opponent.franchise} ({r.against.toFixed(2)}). {r.lost==null?"Incomplete position data for this roster.":r.lost>0?"Best in hindsight — start "+r.missed.map(p=>p.name).join(", ")+(r.sat.length?" instead of "+r.sat.map(p=>p.name).join(", "):"")+".":"No legal combination scored more."}</p>

@@ -18,15 +18,7 @@ function View(){
     {eyebrow:"Highest weekly variance",title:"Chaos Index",profile:traitLeader("Weekly volatility"),trait:"Weekly volatility"},
   ];
 
-  return <Page title="Franchise Scouting Reports" subtitle="Distinct identities built from actual league behavior—not recycled labels.">
-    <div className="profileIntro card">
-      <div><span className="eyebrow">Franchise Profiles 3.0</span><h2>Every front office now has its own fingerprint.</h2></div>
-      <p>Primary identities and scouting lenses compare each team against the league baseline across trades, keepers, positional investment, weekly volatility, final finishes and historical success.</p>
-    </div>
-    <section className="identityLeaders"><header><div><span className="eyebrow">New · League identity leaders</span><h2>Who owns each front-office superlative?</h2></div><p>Calculated from the same league-relative DNA model used in every scouting report.</p></header><div>{identityLeaders.map((leader)=>{
-      const value=leader.profile.dna.find((row)=>row.label===leader.trait)?.value||0;
-      return <Link href={`/franchises/${leader.profile.franchise.id}`} key={leader.title}><span>{leader.eyebrow}</span><h3>{leader.title}</h3><b>{leader.profile.franchise.name}</b><footer><small>{leader.trait}</small><strong>{value}</strong></footer></Link>;
-    })}</div></section>
+  return <Page title="Teams" subtitle="How every franchise trades, drafts, keeps and finishes.">
     <div className="franchiseGrid profileGrid">
       {profiles.map((profile)=>{
         const {franchise}=profile;
@@ -56,6 +48,10 @@ function View(){
         </Link>
       })}
     </div>
+    <section className="identityLeaders"><header><div><h2>Superlatives</h2></div></header><div>{identityLeaders.map((leader)=>{
+      const value=leader.profile.dna.find((row)=>row.label===leader.trait)?.value||0;
+      return <Link href={`/franchises/${leader.profile.franchise.id}`} key={leader.title}><span>{leader.eyebrow}</span><h3>{leader.title}</h3><b>{leader.profile.franchise.name}</b><footer><small>{leader.trait}</small><strong>{value}</strong></footer></Link>;
+    })}</div></section>
   </Page>
 }
 
