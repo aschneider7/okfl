@@ -1,7 +1,7 @@
 .scoreStrip,.gameDay,.gdPanel,.gdDates{font-variant-numeric:tabular-nums;color:#183b47}
 .scoreStrip{display:flex;overflow-x:auto;scroll-snap-type:x proximity;max-width:100%;min-width:0;border:1px solid #d5e2e5;border-radius:18px;background:white;scrollbar-width:thin}
 .scoreStrip a{display:grid;gap:5px;padding:14px 16px;scroll-snap-align:start;min-width:154px;flex:1;font-size:13px;font-weight:700;border-left:1px solid #e1eaec;color:#214451}
-.scoreStrip a:first-child{min-width:126px;flex:0;align-content:center;background:#234957;color:white;border:0}
+.scoreStrip a:first-child{min-width:126px;flex:0;align-content:center;background:#182e91;color:white;border:0}
 .scoreStrip small,.gdGame header,.gdColumns small{font-size:11px;letter-spacing:.08em;text-transform:uppercase;font-weight:800}
 .scoreStrip small{color:#467076}
 .scoreStrip a:first-child small{color:#a9e5db}
@@ -34,7 +34,7 @@
 .gdLine{padding-top:12px;font-size:14px}
 .gdLine small,.gdGame small{display:block;font-size:12px;font-weight:500;margin-top:4px}
 .gdBar{height:6px;background:#c2d6dc;border-radius:6px;overflow:hidden}
-.gdBar i{display:block;height:100%;background:#197a70}
+.gdBar i{display:block;height:100%;background:#2945be}
 .gdPanel details,.gdPanel p{font-size:14px;line-height:1.6}
 .gdPanel summary{cursor:pointer;font-weight:700}
 .gdPanel a:hover,.scoreStrip a:hover span{text-decoration:underline}
@@ -53,7 +53,7 @@
 .ssInputs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
 .ssInputs label{display:grid;gap:8px;font-weight:800;font-size:13px}
 .ssInputs select{width:100%}
-.ssVerdict{display:grid;gap:6px;margin-top:22px;border-radius:16px;background:#214653;color:white;padding:22px}
+.ssVerdict{display:grid;gap:6px;margin-top:22px;border-radius:16px;background:#182e91;color:white;padding:22px}
 .ssVerdict strong{font-size:clamp(23px,3vw,34px);letter-spacing:-.03em}
 .ssVerdict span{color:#bcece1;font-size:15px}
 .ssCard{background:#f3f8f9;border-radius:16px;padding:20px}

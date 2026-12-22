@@ -28,7 +28,7 @@ export function lineup(snapshot:any,week:number,id:string){
   const starters:string[]=row?.starters??[];
   const fullSchedule=feed?.teams&&Object.keys(feed.teams).length>=24;
   const players=Array.from(new Set<string>([...starters,...(row?.players??[])])).filter(pid=>pid&&pid!=="0").map(pid=>{
-    const p=feed?.names[pid];
+    const p=feed?.names[pid]??snapshot?.profiles?.[pid];
     const slot=starters.indexOf(pid);
     const points=Number(row.players_points?.[pid]??row.starters_points?.[slot]??0);
     const current=week===feed?.week;

@@ -19,6 +19,7 @@ import "./front-office-suite.css";
 import "./okfl-v9.css";
 import "./draft-day.css";
 import "./game-day.css";
+import "./clubhouse.css";
 import {AppShell} from "@/components/AppShell";
 import {DataProvider} from "@/components/DataProvider";
 import {AuthProvider} from "@/components/AuthProvider";
@@ -26,7 +27,7 @@ import {PwaBootstrap} from "@/components/PwaBootstrap";
 
 const deploymentHost = process.env.NEXT_PUBLIC_SITE_URL || process.env.VERCEL_PROJECT_PRODUCTION_URL || process.env.VERCEL_URL;
 const metadataBase = new URL(deploymentHost ? (deploymentHost.startsWith("http") ? deploymentHost : `https://${deploymentHost}`) : "http://localhost:3000");
-const title = "OKFL OS 10.0.0 · Draft Day Command Center";
+const title = "OKFL · The Clubhouse";
 const description = "The Obama Keeper Fantasy League, reframed through live standings, playoff odds, trades, drafts, records, and franchise intelligence.";
 
 export const viewport:Viewport={themeColor:"#0b1220",width:"device-width",initialScale:1,viewportFit:"cover"};

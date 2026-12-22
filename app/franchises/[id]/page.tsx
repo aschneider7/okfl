@@ -1,5 +1,6 @@
 "use client";
 
+import {FranchiseScout} from "@/components/FranchiseScout";
 import Link from "next/link";
 import {useParams} from "next/navigation";
 import {Loading} from "@/components/Page";
@@ -9,7 +10,7 @@ import {buildFranchiseProfile} from "@/lib/franchiseProfiles";
 
 function View(){
   const params=useParams<{id:string}>();
-  const {data}=useLiveFranchiseData();
+  const {data,dashboard,snapshot}=useLiveFranchiseData();
   if(!data)return <Loading/>;
   const profile=buildFranchiseProfile(data,String(params.id).toUpperCase());
   if(!profile)return <div className="card">Franchise not found.</div>;
@@ -30,6 +31,7 @@ function View(){
       <div className="heroSignature"><span>{signature.icon}</span><div><small>Signature identity</small><b>{signature.label}</b></div></div>
     </section>
 
+    <FranchiseScout data={data} dashboard={dashboard} snapshot={snapshot} id={franchise.id}/>
     <section className="careerStrip">
       <div><b>{metric.wins}-{metric.losses}{metric.ties?`-${metric.ties}`:""}</b><small>Record</small></div>
       <div><b>{Number(metric.win_pct).toFixed(1)}%</b><small>Win rate</small></div>

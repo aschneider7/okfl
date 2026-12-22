@@ -13,7 +13,7 @@ import {PowerRankingsPreview} from "@/components/PowerRankingsPreview";
 import {useLeagueDashboard} from "@/components/useLeagueDashboard";
 
 const quickLinks=[
-  {href:"/live-league",label:"Game Day",detail:"Scores, matchups, standings"},
+  {href:"/live-league",label:"War Room",detail:"Scores, matchups, standings"},
   {href:"/playoff-odds",label:"Playoff Odds",detail:"Simulate every remaining path"},
   {href:"/trades",label:"Trade Center",detail:"Build and evaluate a deal"},
   {href:"/mock-draft",label:"Draft Room",detail:"Practice against the OKFL market"},
@@ -54,12 +54,12 @@ export default function Home(){
     <ScoreStrip dashboard={dashboard} snapshot={snapshot}/>
     <section className="homeCalmHero">
       <div className="homeCalmLead">
-        <span className="homeCalmKicker"><i/>2026 league headquarters</span>
-        <h1>Inside the <em>OKFL.</em></h1>
-        <p>Follow the playoff race, check your matchup, or build your next trade.</p>
+        <span className="homeCalmKicker"><i/>2026 season · Week {dashboard.currentWeek}</span>
+        <h1>The <em>OKFL</em> Clubhouse</h1>
+        <p>Follow every matchup, scout your rivals and see who made the front page.</p>
         <div className="homeCalmActions">
           <Link href={accountHref}>{accountLabel}<span>→</span></Link>
-          <Link href="/live-league">Open Game Day</Link>
+          <Link href="/live-league">War Room</Link>
           <Link href="/start-sit">Start / Sit</Link>
         </div>
       </div>
@@ -69,12 +69,13 @@ export default function Home(){
         <dl>
           <div><dt>Format</dt><dd>2QB PPR</dd></div>
           <div><dt>Teams</dt><dd>{data.franchises.length}</dd></div>
-          <div><dt>Seasons</dt><dd>5</dd></div>
+          <div><dt>Seasons</dt><dd>6</dd></div>
         </dl>
         <LeagueRefresh status={status}/>
       </aside>
     </section>
 
+    <nav className="clubLinks"><Link href="/weekly-recap">League newspaper ↗</Link><Link href="/report-cards">Grades & awards ↗</Link><Link href="/franchises">Franchise files ↗</Link></nav>
     <Deadlines/>
     <section className="homeCalmSearch" id="league-search" aria-label="Search league history"><SearchHome/></section>
 

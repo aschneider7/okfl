@@ -98,3 +98,24 @@ const recap=generateCommissionerRecap(postseason,null,power,15);
 assert.match(recap.sections[0].body,/tied/);
 assert.equal(recap.status,"draft");
 console.log("Full PPR, fallback weighting, clock, odds, FLEX and playoff recap checks passed.");
+
+import {weeklyReports,weeklyAwards,recordTick} from "../lib/weeklyReports.ts";
+const positions=["QB","QB","RB","RB","WR","WR","WR","TE","RB","K","DEF","TE"];
+const playerIds=positions.map((_,i)=>String(i+1));
+const sample={
+  feed:{week:2,names:Object.fromEntries(playerIds.map((pid,i)=>[pid,{name:"Test "+pid,position:positions[i]}]))},
+  matchups:franchises.map(team=>({franchise_id:team.id,week:1,starters:playerIds.slice(0,11),players:playerIds,players_points:Object.fromEntries(playerIds.map(pid=>[pid,pid==="12"?30:10]))})),
+  drafts:[{picks:[{player_id:"1",franchise_id:"F01"}]}],
+  transactions:[{status:"complete",type:"waiver",week:1,adds:[{franchise_id:"F01",player_id:"2"}]}]
+};
+const cards=weeklyReports(dashboard,sample,1);
+assert.equal(cards.length,10);
+assert.equal(cards[0].lost,20,"A second TE can fill FLEX but cannot be counted twice");
+assert.equal(cards[0].categories[0].points,10);
+assert.equal(cards[0].categories[2].points,10);
+assert.equal(cards[0].letter,"C");
+assert(weeklyAwards(cards).some(a=>a.title==="Waiver wizard"));
+const tick={home:0,away:0,chance:55,time:1};
+assert.equal(recordTick([tick],{...tick,time:2}).length,1);
+assert.equal(recordTick([tick],{...tick,chance:75,time:3}).length,2);
+console.log("Report cards, FLEX, awards and War Room history passed.");

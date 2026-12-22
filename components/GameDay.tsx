@@ -1,5 +1,6 @@
 "use client";
 
+import {WarRoom} from "./WarRoom";
 import Link from "next/link";
 import {useEffect,useMemo,useState} from "react";
 import {simulatePlayoffOdds,type LeagueDashboard,type LiveMatchup} from "@/lib/liveLeague";
@@ -91,6 +92,7 @@ export function GameDay({dashboard:d,snapshot}:Props){
   const held=useMemo(()=>ifScoresHold(d),[d]);
   const odds=useMemo(()=>held!==d&&held.standings.length===10?simulatePlayoffOdds(held,1000):[],[held,d]);
   return <div className="gameDay">
+    <WarRoom games={games} snapshot={snapshot}/>
     <section className="gdPanel">
       <header><h2>Scoreboard</h2><select aria-label="Scoreboard week" value={selection} onChange={e=>setSelection(Number(e.target.value))}>
         <option value={0}>Latest · Week {latest(d)}</option>

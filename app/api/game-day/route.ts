@@ -1,3 +1,4 @@
+import {players} from "@/lib/playerDirectory";
 import {SLEEPER_LEAGUE_ID,SYNC_SEASON,mapUsers,buildRosterMap,mapTransactions} from "@/lib/sleeperSync";
 
 import {weeklyForecasts} from "@/lib/weeklyForecasts";
@@ -11,26 +12,6 @@ async function read(url:string,seconds=30){
   const response=await fetch(url,{next:{revalidate:seconds},signal:AbortSignal.timeout(7000)});
   if(!response.ok)throw new Error("Feed unavailable");
   return response.json();
-}
-
-// The full NFL directory is too large for the Next data cache. Keep only display fields.
-type Player=Profile;
-let directory:Promise<Record<string,Player>>|undefined;
-let expires=0;
-function players(){
-  if(!directory||Date.now()>expires){
-    expires=Date.now()+3600000;
-    directory=fetch(api+"/players/nfl",{cache:"no-store",signal:AbortSignal.timeout(9000)})
-      .then(async response=>{
-        if(!response.ok)throw new Error("No directory");
-        const result:Record<string,Player>={};
-        for(const [id,p] of Object.entries<any>(await response.json())){
-          result[id]={name:p.full_name||p.team||id,team:p.team,position:p.position,espn:p.espn_id,injury:p.injury_status};
-        }
-        return result;
-      }).catch(()=>{expires=Date.now()+300000;return {}});
-  }
-  return directory;
 }
 
 async function schedule(week:number){
@@ -77,7 +58,7 @@ export async function GET(){
     const matchups=groups.flat();
     const completed=transactions.filter((tx:any)=>tx.status==="complete");
     const moves=mapTransactions([completed],ids);
-    const names:Record<string,Player>={};
+    const names:Record<string,Profile>={};
     const include=(id:string)=>{if(directory[id])names[id]=directory[id]};
     for(const row of matchups)for(const id of row.players??[])include(id);
     for(const tx of completed)for(const id of [...Object.keys(tx.adds??{}),...Object.keys(tx.drops??{})])include(id);

@@ -1,3 +1,4 @@
+import {players} from "@/lib/playerDirectory";
 import { NextResponse } from "next/server";
 import { readSleeperSnapshot } from "@/lib/sleeperSync";
 
@@ -6,8 +7,10 @@ export const dynamic = "force-dynamic";
 
 export async function GET() {
   try {
-    const snapshot = await readSleeperSnapshot();
-    return NextResponse.json(snapshot ?? {available:false},{headers:{"Cache-Control":"no-store"}});
+    const [snapshot,directory]=await Promise.all([readSleeperSnapshot(),players()]);
+    const ids=new Set<string>(snapshot?.matchups.flatMap((row:any)=>row.players??[])??[]);
+    const profiles=Object.fromEntries([...ids].map(id=>[id,directory[id]]));
+    return NextResponse.json(snapshot?{...snapshot,profiles}:{available:false},{headers:{"Cache-Control":"no-store"}});
   } catch (error) {
     return NextResponse.json({
       available:false,

@@ -10,10 +10,10 @@ import {GameDay} from "@/components/GameDay";
 
 export default function LiveLeague(){
   const {data}=useData(); const {dashboard,loading,power,status,snapshot}=useLeagueDashboard(data); if(!data||loading)return <Loading/>;
-  if(!dashboard.available&&status.failed)return <Page title="Game Day Center" subtitle="Couldn’t load league data. Check your connection and try again."><LeagueRefresh status={status}/></Page>;
-  if(!dashboard.available)return <Page title="Game Day Center" subtitle="The 2026 command center will activate after the first successful Sleeper sync."><LeagueRefresh status={status}/><section className="liveEmpty"><span>SYNC REQUIRED</span><h2>Connect the live season.</h2><p>Run Sleeper Sync once from Commissioner to populate standings, matchups, activity, and playoff odds.</p><Link href="/commissioner">Open Commissioner →</Link></section></Page>;
+  if(!dashboard.available&&status.failed)return <Page title="Sunday War Room" subtitle="Couldn’t load league data. Check your connection and try again."><LeagueRefresh status={status}/></Page>;
+  if(!dashboard.available)return <Page title="Sunday War Room" subtitle="The 2026 command center will activate after the first successful Sleeper sync."><LeagueRefresh status={status}/><section className="liveEmpty"><span>SYNC REQUIRED</span><h2>Connect the live season.</h2><p>Run Sleeper Sync once from Commissioner to populate standings, matchups, activity, and playoff odds.</p><Link href="/commissioner">Open Commissioner →</Link></section></Page>;
   const leader=dashboard.standings[0];
-  return <Page title="Game Day Center" subtitle="Scores, playoff tracking and standout performances.">
+  return <Page title="Sunday War Room" subtitle="Live scores, win probability, comeback alerts and the playoff race.">
     <LeagueRefresh status={status}/>
     <GameDay dashboard={dashboard} snapshot={snapshot}/>
     <section className="liveHero"><div><span className="eyebrow">Regular season · Through Week {dashboard.completedWeek}</span><h2>{leader?.franchise} controls the table.</h2><p>{dashboard.completedWeek?`${dashboard.completedWeek} completed weeks are reflected across every live module.`:"The preseason board is ready. Matchup results will take over after Week 1."}</p><div><span>Leader <b>{leader?.wins}-{leader?.losses}</b></span><span>Points <b>{leader?.points.toFixed(1)}</b></span><span>Power No. <b>{leader?.powerRank}</b></span></div></div><div><span>Playoff race</span><b>6</b><small>teams qualify</small><Link href="/playoff-odds">{dashboard.completedWeek===14?"View bracket":"Run simulator"} →</Link></div></section>

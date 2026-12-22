@@ -10,7 +10,7 @@ type NavItem = readonly [href: string, label: string, glyph: string];
 type NavGroup = {label: string; links: readonly NavItem[]};
 
 const navGroups: readonly NavGroup[] = [
-  {label:"Dashboard",links:[["/","Home","01"],["/account","My Franchise","MF"],["/calendar","League Calendar","CL"],["/league-votes","League Votes","LV"],["/live-league","Game Day Center","02"],["/start-sit","Start / Sit","SS"],["/weekly-recap","Weekly Recap","03"],["/league-awards","Awards Race","04"],["/playoff-odds","Playoff Odds","05"],["/power-rankings","Power Rankings","06"]]},
+  {label:"Dashboard",links:[["/","Home","01"],["/account","My Franchise","MF"],["/calendar","League Calendar","CL"],["/league-votes","League Votes","LV"],["/live-league","Sunday War Room","02"],["/start-sit","Start / Sit","SS"],["/weekly-recap","League newspaper","03"],["/report-cards","Manager grades","A+"],["/league-awards","Awards Race","04"],["/playoff-odds","Playoff Odds","05"],["/power-rankings","Power Rankings","06"]]},
   {label:"League Lab",links:[["/clinching-scenarios","Clinching Paths","CP"],["/luck-index","Luck Index","LI"],["/player-ownership","Player Genealogy","PG"],["/waiver-hall","Waiver Hall","WH"]]},
   {label:"Front Office",links:[["/franchises","Franchises","07"],["/compare","Compare","08"],["/trades","Trade Center","09"],["/trade-war-room","Deadline War Room","WR"],["/keepers","Keepers","10"]]},
   {label:"Draft",links:[["/draft-rankings","My Rankings","RK"],["/mock-draft","Draft Room","11"],["/live-draft","Live Draft","12"],["/drafts","Draft History","13"]]},
@@ -26,6 +26,8 @@ const navDescriptions:Record<string,string>={
   "/account":"Your roster, matchup and activity",
   "/calendar":"Dates, deadlines and league events",
   "/league-votes":"Open polls and league decisions",
+  "/report-cards":"Weekly grades and awards",
+  "/start-sit":"Full PPR lineup comparisons",
   "/live-league":"Scores, standings and live movement",
   "/weekly-recap":"The week in stories and numbers",
   "/league-awards":"Season-long award races",
@@ -142,7 +144,7 @@ export function AppShell({children}: {children: React.ReactNode}) {
           </Link>
         </div>
       </div>
-      <div className="desktopRouteBar"><span>{current}</span><small>League intelligence, built for the OKFL.</small></div>
+      <div className="desktopRouteBar"><span>{current}</span><small>2026 season · Full PPR · Two quarterbacks</small></div>
     </header>
 
     {desktopMenu&&<button className="desktopMenuBackdrop" onClick={()=>setDesktopMenu(null)} aria-label="Close navigation menu" />}
