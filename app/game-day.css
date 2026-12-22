@@ -1,41 +1,41 @@
-.scoreStrip,.gameDay,.gdPanel,.gdDates{font-variant-numeric:tabular-nums;color:#183b47}
-.scoreStrip{display:flex;overflow-x:auto;scroll-snap-type:x proximity;max-width:100%;min-width:0;border:1px solid #d5e2e5;border-radius:18px;background:white;scrollbar-width:thin}
-.scoreStrip a{display:grid;gap:5px;padding:14px 16px;scroll-snap-align:start;min-width:154px;flex:1;font-size:13px;font-weight:700;border-left:1px solid #e1eaec;color:#214451}
-.scoreStrip a:first-child{min-width:126px;flex:0;align-content:center;background:#182e91;color:white;border:0}
-.scoreStrip small,.gdGame header,.gdColumns small{font-size:11px;letter-spacing:.08em;text-transform:uppercase;font-weight:800}
-.scoreStrip small{color:#467076}
+.scoreStrip,.gameDay,.gdPanel,.gdDates{font-variant-numeric:tabular-nums;color:#193d2c}
+.scoreStrip{display:flex;overflow-x:auto;scroll-snap-type:x proximity;max-width:100%;min-width:0;border:1px solid #d5e3dc;border-radius:12px;background:white;scrollbar-width:thin}
+.scoreStrip a{display:grid;gap:5px;padding:14px 16px;scroll-snap-align:start;min-width:154px;flex:1;font-size:14.5px;font-weight:700;border-left:1px solid #e1ebe6;color:#1d4734}
+.scoreStrip a:first-child{min-width:126px;flex:0;align-content:center;background:#1a412f;color:white;border:0}
+.scoreStrip small,.gdGame header,.gdColumns small{font-size:13.5px;letter-spacing:0;text-transform:none;font-weight:800}
+.scoreStrip small{color:#44735d}
 .scoreStrip a:first-child small{color:#a9e5db}
 .scoreStrip span,.gdGame header,.gdPanel>header,.gdLine{display:flex;align-items:center;justify-content:space-between;gap:10px}
 .scoreStrip span b{font-weight:900}
-.gdDates{display:flex;align-items:center;flex-wrap:wrap;gap:12px 24px;padding:17px 20px;background:#e5f2f0;border-radius:16px;font-size:14px}
+.gdDates{display:flex;align-items:center;flex-wrap:wrap;gap:12px 24px;padding:17px 20px;background:#e5f2f0;border-radius:12px;font-size:15px}
 .gdDates span{display:flex;gap:10px;align-items:center}
 .gdDates b,.gdMove{color:#12685e}
 .homeCalm .homeCalmHero{min-height:0;padding:clamp(22px,3.6vw,54px)}
 .homeCalm .homeCalmHero h1{font-size:clamp(42px,6vw,86px);line-height:1.05}
 .homeCalm,.homeCalm>*{min-width:0}
 .gameDay{display:grid;gap:16px;margin-bottom:20px}
-.gdPanel,.gdGame{min-width:0;background:#fff;border:1px solid #d6e3e5;border-radius:20px;padding:clamp(16px,2.3vw,28px)}
-.gdPanel h2{margin:0;font-size:clamp(21px,2vw,29px);letter-spacing:-.04em;color:#183b47}
+.gdPanel,.gdGame{min-width:0;background:#fff;border:1px solid #d7e4de;border-radius:12px;padding:clamp(16px,2.3vw,28px)}
+.gdPanel h2{margin:0;font-size:clamp(21px,2vw,29px);letter-spacing:-.015em;color:#193d2c}
 .gdPanel header{flex-wrap:wrap}
-.gdPanel select{font:inherit;font-size:14px;font-weight:700;padding:0 12px;border:1px solid #c3d5d9;background:#f5f9fa;border-radius:12px;color:#244854;min-height:44px}
+.gdPanel select{font:inherit;font-size:15px;font-weight:700;padding:0 12px;border:1px solid #c3d6cd;background:#f5f9f7;border-radius:12px;color:#204b37;min-height:44px}
 .gdGrid,.gdColumns{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
 .gdColumns{grid-template-columns:repeat(3,minmax(0,1fr))}
-.gdColumns p{display:grid;gap:6px;border-top:1px solid #d6e3e5;padding-top:12px}
+.gdColumns p{display:grid;gap:6px;border-top:1px solid #d7e4de;padding-top:12px}
 .gdPanel>.gdGrid,.gdLine,.gdPanel details{margin-top:16px}
-.gdGame{padding:16px 18px;border-radius:15px;background:#f6fafb}
+.gdGame{padding:16px 18px;border-radius:12px;background:#f6faf8}
 .gdGame[data-close=true]{background:#fff7ee;border-color:#e5bf94}
 .gdGame[data-close=true] header strong{color:#923815}
-.gdGame header,.gdPanel details,.gdPanel p,.gdLine small,.gdGame small{color:#4d6972}
-.gdGame a{display:flex;align-items:center;gap:12px;padding:12px 0;color:#173844;font-weight:800}
-.gdGame a+a,.gdLine{border-top:1px solid #dce7e9}
+.gdGame header,.gdPanel details,.gdPanel p,.gdLine small,.gdGame small{color:#496c5c}
+.gdGame a{display:flex;align-items:center;gap:12px;padding:12px 0;color:#183a2a;font-weight:800}
+.gdGame a+a,.gdLine{border-top:1px solid #dce8e2}
 .gdGame a span{margin-right:auto;overflow-wrap:anywhere}
-.gdGame b{font-size:clamp(20px,2vw,27px);letter-spacing:-.04em}
-.gdGame em{width:42px;text-align:right;font-size:14px;font-style:normal;color:#146c62}
-.gdLine{padding-top:12px;font-size:14px}
-.gdLine small,.gdGame small{display:block;font-size:12px;font-weight:500;margin-top:4px}
-.gdBar{height:6px;background:#c2d6dc;border-radius:6px;overflow:hidden}
-.gdBar i{display:block;height:100%;background:#2945be}
-.gdPanel details,.gdPanel p{font-size:14px;line-height:1.6}
+.gdGame b{font-size:clamp(20px,2vw,27px);letter-spacing:-.015em}
+.gdGame em{width:42px;text-align:right;font-size:15px;font-style:normal;color:#146c62}
+.gdLine{padding-top:12px;font-size:15px}
+.gdLine small,.gdGame small{display:block;font-size:14px;font-weight:500;margin-top:4px}
+.gdBar{height:6px;background:#c0d8cd;border-radius:6px;overflow:hidden}
+.gdBar i{display:block;height:100%;background:#265c43}
+.gdPanel details,.gdPanel p{font-size:15px;line-height:1.6}
 .gdPanel summary{cursor:pointer;font-weight:700}
 .gdPanel a:hover,.scoreStrip a:hover span{text-decoration:underline}
 .gdPanel+.gdPanel{margin-top:14px}
@@ -43,7 +43,7 @@
 @media(max-width:780px){
   .gdColumns,.gdGrid{grid-template-columns:minmax(0,1fr)}
   .gdGame{padding:14px}
-  .gdGame a{font-size:14px;gap:8px}
+  .gdGame a{font-size:15px;gap:8px}
   .scoreStrip a{padding:12px;min-width:146px}
   .scoreStrip a:first-child{min-width:112px}
   .gdDates{display:grid}
@@ -51,19 +51,19 @@
 }
 
 .ssInputs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
-.ssInputs label{display:grid;gap:8px;font-weight:800;font-size:13px}
+.ssInputs label{display:grid;gap:8px;font-weight:800;font-size:14.5px}
 .ssInputs select{width:100%}
-.ssVerdict{display:grid;gap:6px;margin-top:22px;border-radius:16px;background:#182e91;color:white;padding:22px}
-.ssVerdict strong{font-size:clamp(23px,3vw,34px);letter-spacing:-.03em}
+.ssVerdict{display:grid;gap:6px;margin-top:22px;border-radius:12px;background:#1a412f;color:white;padding:22px}
+.ssVerdict strong{font-size:clamp(23px,3vw,34px);letter-spacing:-.015em}
 .ssVerdict span{color:#bcece1;font-size:15px}
-.ssCard{background:#f3f8f9;border-radius:16px;padding:20px}
-.ssCard header{display:flex;justify-content:space-between;gap:8px;margin-bottom:15px;font-size:13px}
+.ssCard{background:#f3f8f6;border-radius:12px;padding:20px}
+.ssCard header{display:flex;justify-content:space-between;gap:8px;margin-bottom:15px;font-size:14.5px}
 .ssCard>b{font-size:32px;color:#12685e}
-.ssCard small{font-size:13px;color:#496571}
+.ssCard small{font-size:14.5px;color:#446957}
 .ssCard .gdLine{margin-bottom:6px}
 .ssVerdict+.gdGrid{margin-top:14px}
 .gdLine>span,.gdLine>strong{white-space:nowrap}
 @media(max-width:800px){.ssInputs{grid-template-columns:minmax(0,1fr)}.gdLine{flex-wrap:wrap}.ssInputs select{font-size:16px}}
 
-.ssOpponent{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-top:16px;font-weight:700;font-size:13px}
+.ssOpponent{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-top:16px;font-weight:700;font-size:14.5px}
 .ssOpponent select{max-width:100%}

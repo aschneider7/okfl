@@ -53,8 +53,9 @@ export function Deadlines(){
     return ()=>{clearInterval(timer);controller.abort()};
   },[]);
   const next=events.filter(e=>Date.parse(e.startsAt)>=Date.now()).slice(0,3);
-  return <Link className="gdDates" href="/calendar"><strong>League calendar →</strong>
-    {next.length?next.map(e=><span key={e.id}><b>{new Date(e.startsAt).toLocaleDateString("en-US",{month:"short",day:"numeric"})}</b>{e.title}</span>):<span>View keeper, draft and trade deadlines</span>}
+  if(!next.length)return null;
+  return <Link className="gdDates" href="/calendar"><strong>League calendar</strong>
+    {next.map(e=><span key={e.id}><b>{new Date(e.startsAt).toLocaleDateString("en-US",{month:"short",day:"numeric"})}</b>{e.title}</span>)}
   </Link>;
 }
 

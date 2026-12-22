@@ -22,7 +22,7 @@
   border: 1px solid #2b465b;
   border-radius: 4px;
   color: white;
-  font-size: 9px;
+  font-size: 11px;
   height: 30px;
   padding: 0 9px;
 }
@@ -31,7 +31,7 @@
 .draftRoomV3 .playerPoolFilters input::placeholder { color: #70899c; }
 .draftRoomV3 .playerPoolFilters input:focus,
 .draftRoomV3 .playerPoolFilters select:focus { border-color: var(--draft-blue); outline: none; }
-.availableCount { color: var(--draft-muted); font-size: 8px; text-transform: uppercase; }
+.availableCount { color: var(--draft-muted); font-size: 11px; text-transform: uppercase; }
 .availableCount b { color: white; font-size: 12px; margin-right: 3px; }
 
 .draftRoomV3 .draftV2PlayerGrid {
@@ -66,16 +66,16 @@
 .draftRoomV3 .draftPlayerCard:hover { background: #132a3c; }
 .draftRoomV3 .draftPlayerCard.selected { background: #16364a; box-shadow: inset 3px 0 0 var(--draft-blue); }
 .draftRoomV3 .draftPlayerMain:disabled { cursor: not-allowed; opacity: .67; }
-.draftRoomV3 .playerPosition { border-radius: 4px; color: #06111c; font-size: 7px; height: 26px; }
+.draftRoomV3 .playerPosition { border-radius: 4px; color: #06111c; font-size: 11px; height: 26px; }
 .draftRoomV3 .playerCardIdentity { min-width: 0; }
-.draftRoomV3 .playerCardIdentity b { font-size: 9px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.draftRoomV3 .playerCardIdentity span { color: var(--draft-muted); font-size: 7px; }
+.draftRoomV3 .playerCardIdentity b { font-size: 11px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.draftRoomV3 .playerCardIdentity span { color: var(--draft-muted); font-size: 11px; }
 .draftRoomV3 .playerRanks { gap: 8px; }
-.draftRoomV3 .playerRanks span { color: #7891a4; font-size: 6px; }
-.draftRoomV3 .playerRanks b { color: #d8e7f1; font-size: 9px; }
-.draftRoomV3 .draftPlayerMain>strong { color: #5dd3ff; font-size: 10px; }
+.draftRoomV3 .playerRanks span { color: #7891a4; font-size: 11px; }
+.draftRoomV3 .playerRanks b { color: #d8e7f1; font-size: 11px; }
+.draftRoomV3 .draftPlayerMain>strong { color: #5dd3ff; font-size: 11px; }
 .draftPlayerActions { align-content: center; border-left: 1px solid #1c3040; display: grid; padding: 4px; }
-.draftPlayerActions button { background: transparent; border: 0; border-radius: 3px; color: #7791a5; font-size: 8px; min-width: 48px; padding: 4px; }
+.draftPlayerActions button { background: transparent; border: 0; border-radius: 3px; color: #7791a5; font-size: 11px; min-width: 48px; padding: 4px; }
 .draftPlayerActions button span { margin-left: 3px; }
 .draftPlayerActions button.active { background: #17384c; color: #70d8ff; }
 
@@ -91,16 +91,16 @@
   margin: 8px 8px 0;
   padding: 9px 11px;
 }
-.draftRoomV3 .selectionPosition { border-radius: 5px; font-size: 9px; height: 34px; width: 34px; }
-.draftRoomV3 .draftV2SelectionBar>div:nth-child(2)>span { color: #65d4ff; font-size: 6px; }
+.draftRoomV3 .selectionPosition { border-radius: 5px; font-size: 11px; height: 34px; width: 34px; }
+.draftRoomV3 .draftV2SelectionBar>div:nth-child(2)>span { color: #65d4ff; font-size: 11px; }
 .draftRoomV3 .draftV2SelectionBar>div:nth-child(2)>b { font-size: 13px; }
-.draftRoomV3 .draftV2SelectionBar>div:nth-child(2)>small { color: var(--draft-muted); font-size: 7px; }
+.draftRoomV3 .draftV2SelectionBar>div:nth-child(2)>small { color: var(--draft-muted); font-size: 11px; }
 .draftRoomV3 .draftV2SelectionBar>button {
   background: #172e40;
   border: 1px solid #315169;
   border-radius: 4px;
   color: white;
-  font-size: 9px;
+  font-size: 11px;
   height: 34px;
   padding: 0 11px;
 }
@@ -116,7 +116,7 @@
   .draftPlayerActions { border-left: 0; border-top: 1px solid #1c3040; display: flex; justify-content: flex-end; }
   .draftPlayerActions button { min-height: 36px; min-width: 76px; }
   .draftRoomV3 .playerCardIdentity b { font-size: 11px; }
-  .draftRoomV3 .playerCardIdentity span { font-size: 8px; }
+  .draftRoomV3 .playerCardIdentity span { font-size: 11px; }
   .draftRoomV3 .draftV2SelectionBar {
     bottom: calc(59px + env(safe-area-inset-bottom));
     grid-template-columns: 34px 1fr auto;

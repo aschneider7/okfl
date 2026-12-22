@@ -20,12 +20,12 @@ body{-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
 }
 .pageHead h1{
   font-size:clamp(36px,4.15vw,62px)!important;
-  letter-spacing:-.04em!important;
+  letter-spacing:-.015em!important;
   line-height:.98!important;
   max-width:980px;
 }
-.pageHead p{font-size:12px!important;line-height:1.55!important;max-width:520px!important}
-.eyebrow,.pageHead>div>span{font-size:9px!important;letter-spacing:.115em!important}
+.pageHead p{font-size:14px!important;line-height:1.55!important;max-width:520px!important}
+.eyebrow,.pageHead>div>span{font-size:13px!important;letter-spacing:0!important}
 
 /* A common component language replaces the hard, uneven collection of boxes. */
 .card,.franchiseCard,.resultCard,.home2Panel,.tradeAnalyzer,.tradeArchive,.keeperTableCard,
@@ -45,7 +45,7 @@ body{-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
   }
 }
 input,select,textarea{border-radius:var(--ui-radius-small)!important}
-input:focus,select:focus,textarea:focus{box-shadow:0 0 0 3px rgba(48,79,254,.14)!important}
+input:focus,select:focus,textarea:focus{box-shadow:0 0 0 3px rgba(47,115,83,.14)!important}
 .page button,.page a[role="button"],.home2Actions a{border-radius:var(--ui-radius-small)!important}
 .page button:not(:disabled):hover{box-shadow:none!important;transform:translateY(-1px)!important}
 
@@ -57,10 +57,10 @@ input:focus,select:focus,textarea:focus{box-shadow:0 0 0 3px rgba(48,79,254,.14)
 }
 .homeLiveTools>a:first-child{border-top:5px solid var(--signal)!important}
 .homeLiveTools>a:nth-child(2){border-top:5px solid var(--acid)!important}
-.homeLiveTools h2{font-size:21px!important;letter-spacing:-.03em;margin:6px 0!important}
-.homeLiveTools p{color:#65635c!important;font-size:11px!important;line-height:1.55!important}
-.homeLiveTools span{color:var(--editorial)!important;font-size:8px!important}
-.homeLiveTools b{color:var(--black)!important;font-size:9px!important}
+.homeLiveTools h2{font-size:21px!important;letter-spacing:-.015em;margin:6px 0!important}
+.homeLiveTools p{color:#65635c!important;font-size:13.5px!important;line-height:1.55!important}
+.homeLiveTools span{color:var(--editorial)!important;font-size:12px!important}
+.homeLiveTools b{color:var(--black)!important;font-size:13px!important}
 
 /* The home page still opens boldly, with less dead space before league data. */
 .home2{gap:14px!important}
@@ -70,7 +70,7 @@ input:focus,select:focus,textarea:focus{box-shadow:0 0 0 3px rgba(48,79,254,.14)
   padding:clamp(32px,3.8vw,50px)!important;
 }
 .home2Hero h1{font-size:clamp(48px,5.5vw,72px)!important;line-height:.96!important;margin:11px 0 17px!important}
-.home2Hero p{font-size:13px!important;line-height:1.6!important;max-width:610px!important}
+.home2Hero p{font-size:14.5px!important;line-height:1.6!important;max-width:610px!important}
 .home2Actions{margin-top:22px!important}
 .home2Actions a{min-height:44px;padding:12px 17px!important}
 .home2FeatureScore{min-height:170px!important;padding:clamp(20px,2.5vw,31px)!important}
@@ -100,9 +100,9 @@ input:focus,select:focus,textarea:focus{box-shadow:0 0 0 3px rgba(48,79,254,.14)
 
 /* Data surfaces get predictable row rhythm and quieter hover feedback. */
 .tableWrap{overflow:auto}
-.tableWrap th{font-size:9px!important;padding:11px 12px!important}
-.tableWrap td{font-size:12px!important;line-height:1.45!important;padding:12px!important}
-.tableWrap tbody tr:hover td{background:#eeefff!important}
+.tableWrap th{font-size:13px!important;padding:11px 12px!important}
+.tableWrap td{font-size:14px!important;line-height:1.45!important;padding:12px!important}
+.tableWrap tbody tr:hover td{background:#e6f3ed!important}
 .filters,.keeperToolbar,.rulesToolbar,.recapToolbar,.calendarFilters{gap:9px!important}
 
 /* Desktop navigation remains editorial but is easier to scan. */
@@ -118,16 +118,16 @@ input:focus,select:focus,textarea:focus{box-shadow:0 0 0 3px rgba(48,79,254,.14)
   .routeStage{animation-duration:.18s!important}
 
   .pageHead{align-items:start!important;display:grid!important;gap:7px!important;margin:10px 2px 18px!important;padding:3px 0 12px!important}
-  .pageHead h1{font-size:clamp(32px,10.7vw,43px)!important;letter-spacing:-.04em!important;line-height:1!important}
-  .pageHead p{font-size:12px!important;line-height:1.5!important;max-width:38rem!important;text-align:left!important}
-  .eyebrow,.pageHead>div>span{font-size:9px!important}
+  .pageHead h1{font-size:clamp(32px,10.7vw,43px)!important;letter-spacing:-.015em!important;line-height:1!important}
+  .pageHead p{font-size:14px!important;line-height:1.5!important;max-width:38rem!important;text-align:left!important}
+  .eyebrow,.pageHead>div>span{font-size:13px!important}
 
   .home2{gap:11px!important}
   .home2Hero{gap:22px!important;padding:25px 18px!important}
   .home2Hero h1{font-size:clamp(40px,12.5vw,50px)!important;line-height:.98!important;margin:9px 0 14px!important}
-  .home2Hero p{font-size:12px!important;line-height:1.55!important}
+  .home2Hero p{font-size:14px!important;line-height:1.55!important}
   .home2Actions{gap:9px!important;margin-top:18px!important}
-  .home2Actions a{font-size:9px!important;min-height:44px!important}
+  .home2Actions a{font-size:13px!important;min-height:44px!important}
   .home2FeatureScore{min-height:0!important;padding:19px!important}
   .home2FeatureScore b{font-size:50px!important}
   .home2FeatureScore strong{font-size:18px!important}
@@ -150,7 +150,7 @@ input:focus,select:focus,textarea:focus{box-shadow:0 0 0 3px rgba(48,79,254,.14)
     line-height:1!important;
   }
   .liveHero p,.powerHero p,.oddsHero p,.awardsHero p,.recapHero p,.profileIntro p,
-  .tradeCenterHero p,.search3Hero p{font-size:12px!important;line-height:1.5!important}
+  .tradeCenterHero p,.search3Hero p{font-size:14px!important;line-height:1.5!important}
 
   .card,.franchiseCard,.resultCard,.home2Panel,.livePanel,.powerTeam,.homeLiveTools>a{box-shadow:var(--ui-shadow)!important}
   .card:hover,.franchiseCard:hover,.resultCard:hover,.home2Panel:hover,.livePanel:hover,.powerTeam:hover,.homeLiveTools>a:hover{transform:none!important}
@@ -161,13 +161,13 @@ input:focus,select:focus,textarea:focus{box-shadow:0 0 0 3px rgba(48,79,254,.14)
   .mobileDock{gap:3px!important}
   .mobileDock a{border:1px solid transparent!important;min-height:49px!important;padding:5px 2px!important;transform:none!important}
   .mobileDock a.active{border-color:var(--black)!important;transform:none!important}
-  .mobileDock a i{font-size:9px!important}
-  .mobileDock a span{font-size:9px!important;font-weight:750!important;letter-spacing:0!important;overflow:visible!important;text-overflow:clip!important}
-  .mobileBrand b{font-size:12px!important}.mobileBrand small{font-size:8px!important}
+  .mobileDock a i{font-size:13px!important}
+  .mobileDock a span{font-size:13px!important;font-weight:750!important;letter-spacing:0!important;overflow:visible!important;text-overflow:clip!important}
+  .mobileBrand b{font-size:14px!important}.mobileBrand small{font-size:12px!important}
 
   .shell .sidebar nav{gap:3px!important}
   .navGroupToggle,.shell .sidebar nav a{min-height:44px!important}
-  .shell .sidebar nav a{font-size:13px!important}
+  .shell .sidebar nav a{font-size:14.5px!important}
 }
 
 @media(max-height:780px) and (min-width:761px){
@@ -176,7 +176,7 @@ input:focus,select:focus,textarea:focus{box-shadow:0 0 0 3px rgba(48,79,254,.14)
 
 @media(max-width:360px){
   .pageHead h1{font-size:clamp(30px,10.5vw,38px)!important}
-  .mobileDock a span{font-size:8px!important}
+  .mobileDock a span{font-size:12px!important}
   .home2Hero h1{font-size:39px!important}
 }
 

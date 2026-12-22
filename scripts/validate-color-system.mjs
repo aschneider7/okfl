@@ -5,14 +5,14 @@ const css=readFileSync(new URL("../app/okfl-v9.css",import.meta.url),"utf8");
 const colors={
   white:"#ffffff",
   surface:"#ffffff",
-  primary:"#2945be",
-  primaryDark:"#182e91",
-  primarySoft:"#edf1ff",
-  ink:"#111a37",
-  inkSoft:"#354268",
-  muted:"#53617c",
-  night:"#0d1634",
-  darkAccent:"#ffdd75",
+  primary:"#17633f",
+  primaryDark:"#0f4a2e",
+  primarySoft:"#e5f0e8",
+  ink:"#12241b",
+  inkSoft:"#33473c",
+  muted:"#526359",
+  night:"#0f3325",
+  darkAccent:"#f0be32",
   teal:"#146756",
 };
 
@@ -43,7 +43,7 @@ const pairs=[
   ["teal text on surface",colors.teal,colors.surface,4.5],
 ];
 
-assert.ok(css.includes("--v9-primary:#2945be"),"The requested #2945be main color is missing.");
+assert.ok(css.includes("--v9-primary:#17633f"),"The logo-green main color is missing.");
 assert.ok(css.includes("--editorial:var(--v9-primary)"),"Legacy themes must inherit the main color.");
 assert.ok(css.includes(".routeStage .intelHero>div:last-child b{color:var(--v9-primary)!important}"),"Intelligence hero metric text must remain readable on its light card.");
 assert.ok(css.includes(".routeStage .identityLeaders a>b{color:#fff!important}"),"Identity leader names must remain readable on the dark panel.");

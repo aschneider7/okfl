@@ -15,7 +15,7 @@ const checks = [
   [css.includes(".tableWrap") && css.includes("th,td"), "table rhythm is standardized"],
   [legacyCss.includes("@media(hover:hover)") && css.includes("@media(prefers-reduced-motion:reduce)"), "motion respects input mode and user preference"],
   [css.includes("safe-area-inset-top") && css.includes(".mobileDock span"), "mobile refinements preserve safe areas and readable dock labels"],
-  [shell.includes('["/calendar","Calendar","CL"]'), "mobile calendar label is concise"],
+  [shell.includes("const dock")&&shell.includes("Primary mobile navigation"), "phone dock is present"],
   [pkg.version === "11.0.0", "package version is 11.0.0"],
 ];
 

@@ -79,7 +79,7 @@ body{min-height:100dvh}
     z-index:120!important;
   }
   .mobileDock a{min-height:50px!important;min-width:0!important;padding:4px 2px!important;touch-action:manipulation}
-  .mobileDock a i{font-size:8px!important}.mobileDock a span{font-size:8px!important;line-height:1.1;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .mobileDock a i{font-size:12px!important}.mobileDock a span{font-size:12px!important;line-height:1.1;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 
   .shell .main{min-width:0!important;padding-bottom:calc(24px + var(--okfl-mobile-dock) + var(--okfl-safe-bottom))!important;padding-left:max(10px,var(--okfl-safe-left))!important;padding-right:max(10px,var(--okfl-safe-right))!important}
   .routeStage,.page,.page>*{min-width:0}.page{overflow:visible!important}.routeStage{padding-bottom:0!important}
@@ -98,7 +98,7 @@ body{min-height:100dvh}
     -webkit-overflow-scrolling:touch;
   }
   .tableWrap{margin-left:0!important;margin-right:0!important;width:100%}
-  .tableWrap table{font-size:12px}.tableWrap th,.tableWrap td{padding:11px 9px!important}
+  .tableWrap table{font-size:14px}.tableWrap th,.tableWrap td{padding:11px 9px!important}
   .calendarFilters,.ruleCategoryTabs{scrollbar-width:none}.calendarFilters::-webkit-scrollbar,.ruleCategoryTabs::-webkit-scrollbar{display:none}
 
   .commandOverlay,.command3Overlay,.nflCommandOverlay{
@@ -127,7 +127,7 @@ body{min-height:100dvh}
 }
 
 @media(max-width:360px){
-  .mobileBrand small{display:none}.mobileDock a span{font-size:7px!important}
+  .mobileBrand small{display:none}.mobileDock a span{font-size:12px!important}
   .shell .main{padding-left:8px!important;padding-right:8px!important}
 }
 

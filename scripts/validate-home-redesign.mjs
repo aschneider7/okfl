@@ -1,23 +1,16 @@
 import assert from "node:assert/strict";
 import {readFileSync} from "node:fs";
 
-const page=readFileSync(new URL("../app/page.tsx",import.meta.url),"utf8");
-const css=readFileSync(new URL("../app/okfl-v9.css",import.meta.url),"utf8");
-const power=readFileSync(new URL("../components/PowerRankingsPreview.tsx",import.meta.url),"utf8");
-const layout=readFileSync(new URL("../app/layout.tsx",import.meta.url),"utf8");
+const read=(path)=>readFileSync(new URL(`../${path}`,import.meta.url),"utf8");
+const page=read("app/page.tsx"),home=read("components/Home.tsx"),css=read("app/theme.css"),shell=read("components/AppShell.tsx"),layout=read("app/layout.tsx");
 
-for(const token of ["homeCalmHero","homeCalmSearch","homeCalmQuick","homeCalmNow","homeCalmData"]){
-  assert.ok(page.includes(token),`Home redesign is missing ${token}.`);
-  assert.ok(css.includes(`.${token}`),`Home design system is missing .${token}.`);
-}
-assert.ok(power.includes('className="homeCalmPower"')&&css.includes(".homeCalmPower"),"Home power preview is missing its simplified presentation.");
-for(const href of ["/account","/live-league","/playoff-odds","/trades","/mock-draft","/weekly-recap","/league-awards"]){
-  assert.ok(page.includes(href),`Home page is missing the ${href} route.`);
-}
-assert.ok(page.includes('variant="homeCalm"'),"Home must preserve the live power-rankings refresh.");
-assert.ok(power.includes('"homeCalm"')&&power.includes('/api/power-rankings/live'),"Power preview variant must remain live-backed.");
-assert.ok(css.includes("@media(max-width:720px)")&&css.includes(".homeCalmActions{display:grid"),"Home redesign is missing its phone layout.");
-assert.ok(page.includes("2QB PPR"),"Home must describe the league format accurately.");
-assert.ok(layout.includes('/og-v4.png'),"The home redesign must use its matching social-preview artwork.");
-
-console.log("OKFL 9.1.1 simplified home-page hierarchy and live data contracts validated.");
+for(const part of ["Front","LeadStory","Standings","SearchHome","PowerRankingsPreview","LeagueRefresh"])assert.ok(page.includes(`<${part}`),`Home is missing ${part}.`);
+for(const token of ["yourWeek","board","leadStory","results"])assert.ok(home.includes(token)&&css.includes(`.${token}`),`Home is missing .${token}.`);
+assert.ok(page.includes("if(!data||loading)"),"Home must not flash archive data while live scores load.");
+for(const href of ["/account","/live-league","/start-sit","/playoff-odds","/trades","/mock-draft","/weekly-recap","/league-awards","/franchises","/keepers","/rules","/records"])assert.ok(shell.includes(`"${href}"`),`Navigation is missing ${href}.`);
+assert.ok(css.includes("@media(max-width:860px)")&&css.includes("safe-area-inset-bottom"),"The phone layout must keep its breakpoint and safe area.");
+assert.ok(css.includes("prefers-reduced-motion:reduce"),"Motion must respect the reader's setting.");
+assert.ok(layout.indexOf('"./theme.css"')>layout.indexOf('"./clubhouse.css"'),"The design layer must load last.");
+const tiny=[...css.matchAll(/font-size:(\d+(?:\.\d+)?)px/g)].filter(([,size])=>Number(size)<13);
+assert.equal(tiny.length,0,"The design layer must not use text under 13px.");
+console.log("Home, navigation, phone layout and readability checks passed.");

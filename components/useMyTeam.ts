@@ -9,7 +9,15 @@ const KEY="okfl:my-team";
 export function useMyTeam(){
   const {account}=useAuth();
   const [saved,setSaved]=useState("");
-  useEffect(()=>{try{setSaved(localStorage.getItem(KEY)??"")}catch{}},[]);
-  const choose=(id:string)=>{setSaved(id);try{localStorage.setItem(KEY,id)}catch{}};
+  useEffect(()=>{
+    try{setSaved(localStorage.getItem(KEY)??"")}catch{}
+    const sync=(event:Event)=>setSaved((event as CustomEvent<string>).detail);
+    window.addEventListener(KEY,sync);
+    return()=>window.removeEventListener(KEY,sync);
+  },[]);
+  const choose=(id:string)=>{
+    try{localStorage.setItem(KEY,id)}catch{}
+    window.dispatchEvent(new CustomEvent(KEY,{detail:id}));
+  };
   return {team:account?.franchiseId||saved,choose,signedIn:Boolean(account?.franchiseId)};
 }

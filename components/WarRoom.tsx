@@ -1,6 +1,7 @@
 "use client";
 
 import {useEffect,useState} from "react";
+import {Field} from "./Field";
 import {matchupInfo} from "@/lib/gameDay";
 import {gameKey,recordTick,type Tick} from "@/lib/weeklyReports";
 import type {LiveMatchup} from "@/lib/liveLeague";
@@ -55,11 +56,11 @@ export function WarRoom({games,snapshot}:{games:LiveMatchup[];snapshot:any}){
     </select></header>
     <div className="duel">{[game.home,game.away].map((t,i)=><div key={t.franchiseId}><h2>{t.franchise}</h2><strong>{(i?game.awayPoints:game.homePoints).toFixed(2)}</strong>
       <span>{status==="Final"?(game.homePoints===game.awayPoints?"Tied":(i?100-pct:pct)?"Winner":"Final"):(i?100-pct:pct)+"% to win"}</span></div>)}</div>
-    <div className="warMeter"><i style={{width:pct+"%"}}/></div>
+    <Field home={game.home.franchise} away={game.away.franchise} chance={pct}/>
     {ticks.length>1&&latest?<figure><figcaption>{game.home.franchise} win probability · {time(ticks[0].time)} to {time(latest.time)}</figcaption>
       <svg viewBox="0 0 600 106" preserveAspectRatio="none" role="img" aria-label={"Win probability from "+ticks[0].chance+"% to "+latest.chance+"%"}>
-        <path d="M0 53H600" stroke="#8291bc" strokeDasharray="5 6"/>
-        <polyline fill="none" stroke="#ffe071" strokeWidth="3" points={ticks.map((t,i)=>[(i*600)/(ticks.length-1),103-t.chance].join(",")).join(" ")}/>
+        <path d="M0 53H600" stroke="#7fa08d" strokeDasharray="5 6"/>
+        <polyline fill="none" stroke="#f0be32" strokeWidth="3" points={ticks.map((t,i)=>[(i*600)/(ticks.length-1),103-t.chance].join(",")).join(" ")}/>
       </svg>
       <small>Changes recorded on this device · dashed line at 50% · gaps between visits omitted</small>
       {Math.max(drop,rise)>=15&&<p>{(rise>=drop?game.home:game.away).franchise} gained {Math.max(drop,rise)} percentage points from its observed low.</p>}

@@ -1,4 +1,6 @@
 import type {Metadata,Viewport} from "next";
+import "@fontsource-variable/public-sans/wght.css";
+import "@fontsource-variable/big-shoulders/wght.css";
 import "./globals.css";
 import "./site-refresh.css";
 import "./visual-overhaul.css";
@@ -20,6 +22,7 @@ import "./okfl-v9.css";
 import "./draft-day.css";
 import "./game-day.css";
 import "./clubhouse.css";
+import "./theme.css";
 import {AppShell} from "@/components/AppShell";
 import {DataProvider} from "@/components/DataProvider";
 import {AuthProvider} from "@/components/AuthProvider";
@@ -30,13 +33,13 @@ const metadataBase = new URL(deploymentHost ? (deploymentHost.startsWith("http")
 const title = "OKFL · The Clubhouse";
 const description = "The Obama Keeper Fantasy League, reframed through live standings, playoff odds, trades, drafts, records, and franchise intelligence.";
 
-export const viewport:Viewport={themeColor:"#0b1220",width:"device-width",initialScale:1,viewportFit:"cover"};
+export const viewport:Viewport={themeColor:"#ffffff",width:"device-width",initialScale:1,viewportFit:"cover"};
 
 export const metadata: Metadata = {
   metadataBase, title, description,
   manifest:"/manifest.webmanifest",
   applicationName:"OKFL OS",
-  appleWebApp:{capable:true,statusBarStyle:"black-translucent",title:"OKFL OS"},
+  appleWebApp:{capable:true,statusBarStyle:"default",title:"OKFL OS"},
   formatDetection:{telephone:false},
   icons:{icon:"/okfl-logo.png",apple:"/okfl-logo.png"},
   openGraph: {title, description, type: "website", images: [{url: "/og-v4.png", width: 1536, height: 1024, alt: "OKFL OS — The whole league. One clear view."}]},
