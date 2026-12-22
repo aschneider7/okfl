@@ -22,6 +22,12 @@ export function mergeScores(saved:any,feed:any){
   };
 }
 
+// Last week's "Out" lingers until teams file a new report. More than two days before kickoff,
+// trust the projections instead when a source still expects the player to score.
+export function staleOut(injury:string|undefined,forecast:Forecast|undefined,kickoff:string|undefined,now=Date.now()){
+  return injury==="Out"&&Date.parse(kickoff??"")-now>48*3600000&&Math.max(forecast?.sleeper??0,forecast?.espn??0)>=4;
+}
+
 const averages:Record<string,number>={QB:18,RB:13,WR:13,TE:10,K:8,DEF:7};
 export function lineup(snapshot:any,week:number,id:string){
   const row=snapshot?.matchups?.find((r:any)=>r.week===week&&r.franchise_id===id);
@@ -37,12 +43,14 @@ export function lineup(snapshot:any,week:number,id:string){
     const forecast:Forecast|undefined=current?feed.forecasts?.[pid]:undefined;
     const left=phase==="post"?0:feed?.left?.[p?.team]??(phase==="in" ? .5 : 1);
     const reserve=snapshot.rosters?.find((r:any)=>r.franchise_id===id)?.reserve?.includes(pid);
-    const out=phase==="bye"||reserve||["Out","IR","Suspended","PUP","NFI"].includes(p?.injury);
+    const doubtful=current&&phase==="pre"&&!reserve&&staleOut(p?.injury,forecast,feed?.kickoffs?.[p?.team]);
+    const injury=doubtful?"Out last week, not cleared yet":p?.injury;
+    const out=phase==="bye"||reserve||!doubtful&&["Out","IR","Suspended","PUP","NFI"].includes(p?.injury);
     const unavailable=phase==="bye"?"Bye":reserve?"IR":out?p.injury:!phase?"No game data":phase!=="pre"?"Locked":"";
     const base=forecast?.base??averages[p?.position]??8;
     const projection=out||!current?points:liveEstimate(base,points,left,phase);
     const deviation=Math.max(4,Math.min(13,base*.45+2));
-    return {pid,name:p?.name??"Player "+pid,position:p?.position,team:p?.team,injury:p?.injury,opponent:feed?.opponents?.[p?.team],kickoff:feed?.kickoffs?.[p?.team],slot,slotName:feed?.slots?.[slot]??p?.position,points,phase,forecast,unavailable,projection,variance:out?0:deviation**2*left};
+    return {pid,name:p?.name??"Player "+pid,position:p?.position,team:p?.team,injury,opponent:feed?.opponents?.[p?.team],kickoff:feed?.kickoffs?.[p?.team],slot,slotName:feed?.slots?.[slot]??p?.position,points,phase,forecast,unavailable,projection,variance:out?0:deviation**2*left};
   });
   const active=players.filter(p=>p.slot>=0);
   const known=active.length>0&&active.every(p=>p.phase);
