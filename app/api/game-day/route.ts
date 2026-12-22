@@ -37,9 +37,9 @@ async function schedule(week:number){
 
 export async function GET(){
   try{
-    const [state,league,users,rosters,directory,bracket]=await Promise.all([
+    const [state,league,users,rosters,directory,bracket,losers]=await Promise.all([
       read(api+"/state/nfl",300),read(base),read(base+"/users",3600),read(base+"/rosters"),
-      players(),read(base+"/winners_bracket").catch(()=>null)
+      players(),read(base+"/winners_bracket").catch(()=>null),read(base+"/losers_bracket").catch(()=>null)
     ]);
     const active=Number(state.season)===SYNC_SEASON&&state.season_type==="regular"&&["in_season","post_season"].includes(league.status);
     const week=Math.min(18,Math.max(1,Number(league.settings.leg)||1,active?Number(state.week):1));
@@ -65,7 +65,7 @@ export async function GET(){
     const history=matchups.filter(row=>row.week<week&&row.week<=Number(league.settings.last_scored_leg));
     const forecasts=await weeklyForecasts(SYNC_SEASON,week,league.scoring_settings,names,history,scores.teamIds).catch(()=>({}));
     return Response.json({
-      active,week,...scores,forecasts,slots:league.roster_positions,names,matchups,bracket,finished:league.status==="complete",
+      active,week,...scores,forecasts,slots:league.roster_positions,names,matchups,bracket,losers,finished:league.status==="complete",
       rosters:rosters.map((r:any)=>({roster_id:r.roster_id,franchise_id:ids[r.roster_id],settings:r.settings,reserve:r.reserve??[]})),
       transactions:moves.mapped.map(({transaction_id,adds,drops,status,created,type,leg,roster_ids})=>({transaction_id,adds,drops,status,created,type,leg,roster_ids})),trades:moves.mappedTrades,
       lastScored:Number(league.settings.last_scored_leg)||0

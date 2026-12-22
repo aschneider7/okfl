@@ -17,7 +17,8 @@ export function mergeScores(saved:any,feed:any){
       ...feed.matchups.map((row:any)=>({...row,franchise_id:ids.get(row.roster_id)}))],
     transactions:merge(feed.transactions,saved?.transactions),
     trades:merge(feed.trades,saved?.trades),
-    winners_bracket:feed.bracket??saved?.winners_bracket??[]
+    winners_bracket:feed.bracket??saved?.winners_bracket??[],
+    losers_bracket:feed.losers??saved?.losers_bracket??[]
   };
 }
 

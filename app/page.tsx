@@ -1,5 +1,6 @@
 "use client";
 
+import {Stakes} from "@/components/Stakes";
 import {ScoreStrip,Deadlines,FranchiseBrief} from "@/components/GameDay";
 import {recapWeek} from "@/lib/commissionerRecap";
 import {LeagueRefresh} from "@/components/LeagueRefresh";
@@ -52,6 +53,7 @@ export default function Home(){
 
   return <div className="homeCalm">
     <ScoreStrip dashboard={dashboard} snapshot={snapshot}/>
+    <Stakes dashboard={dashboard} data={data}/>
     <section className="homeCalmHero">
       <div className="homeCalmLead">
         <span className="homeCalmKicker"><i/>2026 season · Week {dashboard.currentWeek}</span>

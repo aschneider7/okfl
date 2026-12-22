@@ -19,13 +19,12 @@ export function buildClinchingScenarios(dashboard:LeagueDashboard,odds:PlayoffOd
     const byeClinched=dashboard.completedWeek>0&&threatsAtFloor<=1;
     const oddsRow=oddsById.get(team.franchiseId);
     const winsNeeded=Math.max(0,Math.min(remaining,Math.ceil(projectedCutoff+.01-team.wins)));
-    const status:ClinchingScenario["status"]=mathematicallyOut?"Eliminated":byeClinched?"Bye clinched":playoffClinched?"Clinched":index<6?"In position":"Chasing";
+    const status:ClinchingScenario["status"]=remaining===0&&dashboard.completedWeek>0?(index<2?"Bye clinched":index<6?"Clinched":"Eliminated"):mathematicallyOut?"Eliminated":byeClinched?"Bye clinched":playoffClinched?"Clinched":index<6?"In position":"Chasing";
     const future=dashboard.matchups.filter((game)=>!game.complete&&(game.home.franchiseId===team.franchiseId||game.away.franchiseId===team.franchiseId)).slice(0,3);
     const swingGames=future.map((game)=>{const opponent=game.home.franchiseId===team.franchiseId?game.away:game.home;return `W${game.week} vs ${opponent.franchise}`;});
-    const path=mathematicallyOut?`Can finish with at most ${maxWins} wins; six teams already own a higher floor.`:
+    const path=remaining===0&&dashboard.completedWeek>0?(index<2?"Finished in the top two and earned a first-round bye.":index<6?"Finished inside the six-team playoff field.":"Finished outside the six-team playoff field."):mathematicallyOut?`Can finish with at most ${maxWins} wins; six teams already own a higher floor.`:
       byeClinched?"A top-two seed is mathematically secured.":
       playoffClinched?"A top-six finish is mathematically secured.":
-      remaining===0?`${index<6?"Finished inside":"Finished outside"} the six-team playoff field.`:
       winsNeeded===0?`Currently above the projected ${projectedCutoff.toFixed(1)}-win cut line; protect the points tiebreaker.`:
       `Target ${winsNeeded} more win${winsNeeded===1?"":"s"} to clear the projected ${projectedCutoff.toFixed(1)}-win cut line.`;
     return {franchiseId:team.franchiseId,franchise:team.franchise,rank:index+1,record:`${team.wins}-${team.losses}${team.ties?`-${team.ties}`:""}`,status,playoffOdds:oddsRow?.playoff??0,maxWins,winsNeeded,projectedCutoff,path,swingGames};

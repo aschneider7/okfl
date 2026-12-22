@@ -111,3 +111,21 @@ body,.v9Shell{background:var(--sheet)!important;color:#141f40}
   .homeCalm .homeCalmActions a{padding-inline:6px}
   .v9Shell .homeCalmSnapshot header small{font-size:9px!important}
 }
+
+.stakes{background:#fff;border:1px solid var(--rule);border-radius:20px;padding:clamp(16px,2.6vw,28px);color:var(--club);display:grid;gap:14px;margin-bottom:16px;min-width:0}
+.homeCalm>.stakes{margin-bottom:0}
+.stakes header{display:flex;align-items:baseline;justify-content:space-between;gap:12px}
+.stakes h2{margin:0;font-size:clamp(22px,2.3vw,31px);letter-spacing:-.04em;color:var(--club)}
+.stakes small{font-size:11px;font-weight:850;letter-spacing:.08em;text-transform:uppercase;color:#52607a}
+.stakes p{margin:0;font-size:14px;line-height:1.55;color:#435176}
+.stakesTitle{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:12px}
+.stakesTitle article{background:var(--club);border-radius:15px;padding:18px;display:grid;gap:6px;align-content:start}
+.stakesTitle article small{color:var(--gold)}
+.stakesTitle article h3{margin:0;color:#fff;font-size:clamp(20px,2vw,26px);letter-spacing:-.03em;overflow-wrap:anywhere}
+.stakesTitle article p{color:#dce4ff}
+.stakesRow{display:grid;grid-template-columns:110px minmax(0,1fr) auto;gap:4px 14px;align-items:baseline;border-top:1px solid var(--rule);padding-top:12px}
+.stakesRow b{color:var(--club)}
+.stakes footer{display:flex;flex-wrap:wrap;gap:6px 20px;border-top:1px solid var(--rule);padding-top:12px;font-size:13px;color:#52607a}
+.boxScore>small{grid-column:1/-1;text-align:center;font-size:11px;font-weight:850;letter-spacing:.08em;text-transform:uppercase;color:#52607a}
+.v9Shell .routeStage .awardRace>header h2,.v9Shell .routeStage .managerRace>header h2{color:#fff!important}
+@media(max-width:700px){.stakesRow{grid-template-columns:minmax(0,1fr)}}

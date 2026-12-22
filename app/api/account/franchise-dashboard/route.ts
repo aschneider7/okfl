@@ -1,5 +1,7 @@
 import {NextResponse} from "next/server";
 import archive from "@/public/data/okfl.json";
+import {GET as readGameDay} from "@/app/api/game-day/route";
+import {mergeScores} from "@/lib/gameDay";
 import type {OKFLData} from "@/lib/types";
 import {getAccountFromRequest} from "@/lib/accountServer";
 import {createAdminSupabase} from "@/lib/supabaseServer";
@@ -21,13 +23,14 @@ export async function GET(request:Request){
   try{
     const account=await requireAccount(request);if(!account)return NextResponse.json({error:"Authenticated franchise account required."},{status:401});
     const supabase=createAdminSupabase();
-    const [snapshot,powerSnapshot,directoryResponse,profileResult,notificationResult,activityResult,keeperResult]=await Promise.all([
-      readSleeperSnapshot().catch(()=>null),readLatestLivePowerSnapshot().catch(()=>null),fetch("https://api.sleeper.app/v1/players/nfl",{next:{revalidate:60*60*24}}),
+    const [saved,feed,powerSnapshot,directoryResponse,profileResult,notificationResult,activityResult,keeperResult]=await Promise.all([
+      readSleeperSnapshot().catch(()=>null),readGameDay().then(response=>response.ok?response.json():null).catch(()=>null),readLatestLivePowerSnapshot().catch(()=>null),fetch("https://api.sleeper.app/v1/players/nfl",{next:{revalidate:60*60*24}}),
       supabase.from("manager_profiles").select("team_display_name,avatar_url,primary_color,accent_color,bio,motto").eq("user_id",account.userId).maybeSingle(),
       supabase.from("manager_notifications").select("id,kind,title,body,href,read_at,created_at").eq("user_id",account.userId).order("created_at",{ascending:false}).limit(30),
       supabase.from("manager_activity").select("id,event_type,title,detail,created_at").eq("user_id",account.userId).order("created_at",{ascending:false}).limit(20),
       supabase.from("keeper_submissions").select("choices,status,submitted_at").eq("season",KEEPER_SEASON).eq("franchise_id",account.franchiseId).maybeSingle(),
     ]);
+    const snapshot=saved&&mergeScores(saved,feed);
     const databaseError=profileResult.error||notificationResult.error||activityResult.error;
     if(databaseError&&String(databaseError.message).toLowerCase().includes("does not exist"))return NextResponse.json({error:"Manager Hub setup is not installed yet. Run migration 007."},{status:503});
     if(databaseError)throw databaseError;

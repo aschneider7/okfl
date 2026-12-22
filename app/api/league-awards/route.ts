@@ -1,5 +1,7 @@
 import {NextResponse} from "next/server";
 import archive from "@/public/data/okfl.json";
+import {GET as readGameDay} from "@/app/api/game-day/route";
+import {mergeScores} from "@/lib/gameDay";
 import type {OKFLData} from "@/lib/types";
 import {readSleeperSnapshot} from "@/lib/sleeperSync";
 import {readLatestLivePowerSnapshot} from "@/lib/livePowerStore";
@@ -14,11 +16,13 @@ export const revalidate=60;
 export async function GET(){
   try{
     const data=archive as unknown as OKFLData;
-    const [snapshot,powerSnapshot,directoryResponse]=await Promise.all([
+    const [saved,powerSnapshot,directoryResponse,feed]=await Promise.all([
       readSleeperSnapshot(),
       readLatestLivePowerSnapshot().catch(()=>null),
-      fetch("https://api.sleeper.app/v1/players/nfl",{cache:"no-store",signal:AbortSignal.timeout(9000)})
+      fetch("https://api.sleeper.app/v1/players/nfl",{cache:"no-store",signal:AbortSignal.timeout(9000)}),
+      readGameDay().then(response=>response.ok?response.json():null).catch(()=>null)
     ]);
+    const snapshot=saved&&mergeScores(saved,feed);
     if(!snapshot)return NextResponse.json({available:false});
     if(!directoryResponse.ok)throw new Error(`Sleeper player directory returned ${directoryResponse.status}`);
     const directory=await directoryResponse.json();

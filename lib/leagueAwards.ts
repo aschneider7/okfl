@@ -10,8 +10,9 @@ function nameOf(player:any,id:string){return player?.full_name||[player?.first_n
 function rankPlayers(rows:Omit<AwardPlayer,"rank"|"score">[],limit=8){const max=Math.max(1,...rows.map((row)=>row.points));return rows.sort((a,b)=>b.points-a.points||b.weeklyAverage-a.weeklyAverage).slice(0,limit).map((row,index)=>({...row,rank:index+1,score:Math.round(row.points/max*100)}));}
 
 export function buildAwardsRace(snapshot:any,directory:Record<string,any>,power:PowerRanking[],dashboard:LeagueDashboard):AwardsRace{
-  const completedRows=(snapshot?.matchups??[]).filter((row:any)=>row.franchise_id&&Number(row.points)>0);
-  const throughWeek=dashboard.completedWeek; const final=throughWeek>=17;
+  // completedWeek stops at 14, so playoff weeks have to come from their finished games.
+  const throughWeek=Math.max(dashboard.completedWeek,...dashboard.matchups.filter(game=>game.complete).map(game=>game.week)); const final=throughWeek>=17;
+  const completedRows=(snapshot?.matchups??[]).filter((row:any)=>row.franchise_id&&Number(row.points)>0&&Number(row.week)<=throughWeek);
   const rosterToFranchise=new Map<string,string>(),ownerByPlayer=new Map<string,string>();
   for(const roster of snapshot?.rosters??[]){if(!roster.franchise_id)continue;rosterToFranchise.set(String(roster.roster_id),roster.franchise_id);for(const id of roster.players??[])ownerByPlayer.set(String(id),roster.franchise_id);}
   for(const draft of snapshot?.drafts??[])for(const pick of draft.picks??draft.raw?.picks??[]){const id=String(pick.player_id??pick.metadata?.player_id??"");if(id&&!ownerByPlayer.has(id)&&pick.franchise_id)ownerByPlayer.set(id,pick.franchise_id);}
@@ -19,12 +20,25 @@ export function buildAwardsRace(snapshot:any,directory:Record<string,any>,power:
   const totals=new Map<string,{points:number;weeks:Set<number>}>(),weekly=new Map<number,Map<string,number>>();
   for(const row of completedRows){const week=Number(row.week);const map=weekly.get(week)??new Map<string,number>();for(const [id,value] of Object.entries(row.players_points??{})){const points=Number(value??0);if(!Number.isFinite(points))continue;map.set(id,(map.get(id)??0)+points);const total=totals.get(id)??{points:0,weeks:new Set<number>()};total.points+=points;total.weeks.add(week);totals.set(id,total);}weekly.set(week,map);}
   const playerRows=[...totals.entries()].filter(([id])=>Boolean(directory[id])).map(([id,total]):Omit<AwardPlayer,"rank"|"score">=>{const player=directory[id]??{};const franchiseId=ownerByPlayer.get(id)??null;return {playerId:id,name:nameOf(player,id),position:String(player.position??"FLEX"),team:String(player.team??"FA"),franchiseId,franchise:franchiseId?franchiseNames.get(franchiseId)??franchiseId:"Free agent",points:Math.round(total.points*10)/10,weeklyAverage:Math.round(total.points/Math.max(1,total.weeks.size)*10)/10,games:total.weeks.size};});
-  const addedIds=new Set<string>();for(const tx of snapshot?.transactions??[])if(tx.status==="complete"&&(tx.type==="waiver"||tx.type==="free_agent"))for(const add of tx.adds??[])addedIds.add(String(add.player_id));
+  // A waiver find counts only what the player scored for the team that claimed him, from the claim on.
+  // A team re-adding a player it drafted is not a find.
+  const drafted=new Set<string>();for(const draft of snapshot?.drafts??[])for(const pick of draft.picks??draft.raw?.picks??[])drafted.add(`${pick.franchise_id}:${pick.player_id}`);
+  const claims=new Map<string,number>();
+  for(const tx of snapshot?.transactions??[])if(tx.status==="complete"&&(tx.type==="waiver"||tx.type==="free_agent"))for(const add of tx.adds??[]){
+    const key=`${add.franchise_id}:${add.player_id}`,week=Number(tx.week??tx.leg??1);
+    if(add.franchise_id&&!drafted.has(key))claims.set(key,Math.min(claims.get(key)??99,week));
+  }
+  const finds=[...claims].flatMap(([key,week]):Omit<AwardPlayer,"rank"|"score">[]=>{
+    const [franchiseId,id]=key.split(":"),player=directory[id];if(!player)return [];
+    const scored=completedRows.filter((row:any)=>row.franchise_id===franchiseId&&Number(row.week)>=week&&row.players_points?.[id]!=null).map((row:any)=>Number(row.players_points[id])||0);
+    const points=scored.reduce((sum:number,value:number)=>sum+value,0);if(points<=0)return [];
+    return [{playerId:id,name:nameOf(player,id),position:String(player.position??"FLEX"),team:String(player.team??"FA"),franchiseId,franchise:franchiseNames.get(franchiseId)??franchiseId,points:Math.round(points*10)/10,weeklyAverage:Math.round(points/scored.length*10)/10,games:scored.length}];
+  });
   const playerRaces=[
     {key:"mvp",title:"OKFL Most Valuable Player",subtitle:"All-position scoring leader across completed OKFL weeks",candidates:rankPlayers([...playerRows])},
     {key:"skill",title:"Offensive Player of the Year",subtitle:"Top running back, receiver, or tight end",candidates:rankPlayers(playerRows.filter((row)=>["RB","WR","TE"].includes(row.position)))},
     {key:"quarterback",title:"Quarterback of the Year",subtitle:"The strongest season at the league's premium position",candidates:rankPlayers(playerRows.filter((row)=>row.position==="QB"))},
-    {key:"waiver",title:"Waiver Find of the Year",subtitle:"The best scoring player acquired through waivers or free agency",candidates:rankPlayers(playerRows.filter((row)=>addedIds.has(row.playerId)))},
+    {key:"waiver",title:"Waiver Find of the Year",subtitle:"Most points for the team that claimed him, counted from the pickup",candidates:rankPlayers(finds)},
   ];
   const weeklyLeaders:Record<string,AwardPlayer[]>={};for(const [week,map] of weekly){const rows=[...map.entries()].filter(([id])=>Boolean(directory[id])).map(([id,points]):Omit<AwardPlayer,"rank"|"score">=>{const player=directory[id]??{},franchiseId=ownerByPlayer.get(id)??null;return {playerId:id,name:nameOf(player,id),position:String(player.position??"FLEX"),team:String(player.team??"FA"),franchiseId,franchise:franchiseId?franchiseNames.get(franchiseId)??franchiseId:"Free agent",points:Math.round(points*10)/10,weeklyAverage:Math.round(points*10)/10,games:1};});weeklyLeaders[String(week)]=rankPlayers(rows,5);}
 

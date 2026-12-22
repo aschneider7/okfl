@@ -6,16 +6,19 @@ import {Page,Loading} from "@/components/Page";
 import {useData} from "@/components/DataProvider";
 import {useLeagueDashboard} from "@/components/useLeagueDashboard";
 import {Bracket} from "@/components/GameDay";
+import {Stakes} from "@/components/Stakes";
+import {playoffStatus} from "@/lib/playoffs";
 import {simulatePlayoffOdds} from "@/lib/liveLeague";
 
 export default function PlayoffOdds(){
-  const {data}=useData(); const {dashboard,loading,snapshot}=useLeagueDashboard(data); const [iterations,setIterations]=useState(5000); const [boostTeam,setBoostTeam]=useState(""); const [boost,setBoost]=useState(0);
+  const {data}=useData(); const {dashboard,loading}=useLeagueDashboard(data); const [iterations,setIterations]=useState(5000); const [boostTeam,setBoostTeam]=useState(""); const [boost,setBoost]=useState(0);
   const odds=useMemo(()=>simulatePlayoffOdds(dashboard,iterations,boostTeam,boost),[dashboard,iterations,boostTeam,boost]); if(!data||loading)return <Loading/>;
   if(!dashboard.available)return <Page title="Playoff Odds Simulator" subtitle="Run Sleeper Sync once to activate the 2026 playoff race."><section className="liveEmpty"><h2>Live season data required.</h2><Link href="/commissioner">Open Commissioner →</Link></section></Page>;
-  if(dashboard.completedWeek===14)return <Page title="Playoff tracker" subtitle="The regular season is complete. Follow the official Sleeper bracket.">
-    <Bracket snapshot={snapshot} dashboard={dashboard}/>
+  if(dashboard.completedWeek===14)return <Page title="Playoff tracker" subtitle="The regular season is complete. Follow the race for the championship.">
+    <Stakes dashboard={dashboard} data={data}/>
+    <Bracket dashboard={dashboard}/>
     <section className="gdPanel"><h2>Regular-season finish</h2>
-      {dashboard.standings.map((t,i)=><div key={t.franchiseId} className="gdLine"><b>{i+1}. {t.franchise}</b><span>{t.wins}–{t.losses}{t.ties?"–"+t.ties:""}</span><strong>{i<2?"Bye":i<6?"Qualified":"Out"}</strong></div>)}
+      {dashboard.standings.map((t,i)=><div key={t.franchiseId} className="gdLine"><b>{i+1}. {t.franchise}</b><span>{t.wins}–{t.losses}{t.ties?"–"+t.ties:""}</span><strong>{playoffStatus(dashboard,t.franchiseId)?.label??(i<2?"Bye":i<6?"Qualified":"Missed the playoffs")}</strong></div>)}
       <Link href="/live-league">Game Day scores →</Link>
     </section>
   </Page>;

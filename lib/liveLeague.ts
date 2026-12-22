@@ -1,9 +1,10 @@
 import type {Franchise} from "./types";
 import type {PowerRanking} from "./powerRankings";
+import {resolveBrackets,titleGame,type BracketGame} from "./playoffs.ts";
 
 export type LiveStanding={franchiseId:string;franchise:string;manager:string;wins:number;losses:number;ties:number;points:number;power:number;powerRank:number;streak:string};
 export type LiveMatchup={week:number;matchupId:string;home:LiveStanding;away:LiveStanding;homePoints:number;awayPoints:number;complete:boolean};
-export type LeagueDashboard={available:boolean;syncedAt:string|null;currentWeek:number;completedWeek:number;standings:LiveStanding[];matchups:LiveMatchup[];awards:Array<{label:string;value:string;detail:string}>;activity:Array<{type:string;title:string;detail:string;time:number}>};
+export type LeagueDashboard={available:boolean;syncedAt:string|null;currentWeek:number;completedWeek:number;standings:LiveStanding[];matchups:LiveMatchup[];awards:Array<{label:string;value:string;detail:string}>;activity:Array<{type:string;title:string;detail:string;time:number}>;bracket?:BracketGame[]};
 export type PlayoffOdds={franchiseId:string;franchise:string;playoff:number;bye:number;first:number;champion:number;projectedWins:number};
 
 function rosterPoints(settings:any){return Number(settings?.fpts??0)+Number(settings?.fpts_decimal??0)/100;}
@@ -71,7 +72,8 @@ export function buildLeagueDashboard(snapshot:any,power:PowerRanking[],franchise
     return tx[key]?.length?(key==="adds"?"Added ":"Dropped ")+(names.join(", ")||tx[key].length):"";
   }).filter(Boolean).join(" · ");
   const activity=[...(snapshot.trades??[]).map((trade:any)=>({type:"Trade",title:(trade.sides??[]).map((side:any)=>side.franchise).filter(Boolean).join(" ↔ ")||"Completed trade",detail:(trade.sides??[]).flatMap((s:any)=>s.players_received??[]).map(playerName).filter(Boolean).join(", ")||`Week ${trade.week??"—"} · ${(trade.sides??[]).reduce((sum:number,side:any)=>sum+(side.players_received?.length??0),0)} players moved`,time:Number(trade.created_at_ms??trade.created??0)})),...(snapshot.transactions??[]).filter((tx:any)=>tx.type!=="trade"&&tx.status==="complete").map((tx:any)=>({type:tx.type==="waiver"?"Waiver":"Move",title:`${tx.type==="waiver"?"Waiver claim":"Roster move"}`,detail:moveDetail(tx)||`${(tx.adds??[]).length} added · ${(tx.drops??[]).length} dropped`,time:Number(tx.created_at_ms??tx.created??0)}))].sort((a,b)=>b.time-a.time).slice(0,6);
-  return {available:true,syncedAt:snapshot.synced_at??null,currentWeek,completedWeek,standings,matchups,awards,activity};
+  const bracket=completedWeek>=14?resolveBrackets(snapshot,matchups,standings):[];
+  return {available:true,syncedAt:snapshot.synced_at??null,currentWeek,completedWeek,standings,matchups,awards,activity,bracket};
 }
 
 function rng(seed:number){let value=seed>>>0;return()=>{value=(value*1664525+1013904223)>>>0;return value/4294967296;};}
@@ -111,6 +113,19 @@ export function simulatePlayoffOdds(dashboard:LeagueDashboard,iterations=5000,bo
     const seeded=[...teams].sort((a,b)=>{const ar=table.get(a.franchiseId)!,br=table.get(b.franchiseId)!;return br.wins-ar.wins||br.points-ar.points;});
     seeded.forEach((team,index)=>{const total=totals.get(team.franchiseId)!;total.wins+=table.get(team.franchiseId)!.wins;if(index<6)total.playoff++;if(index<2)total.bye++;if(index===0)total.first++;});
     const play=(a:LiveStanding,b:LiveStanding)=>random()<winChance(a,b,boostId,boost,dashboard.completedWeek)?a:b;
+    // Once the real bracket exists, keep every result already decided and only play out the rest.
+    const bracket=(dashboard.bracket??[]).filter(titleGame);
+    if(bracket.length){
+      const winners=new Map<string,string|null>();let title:string|null=null;
+      for(const game of bracket){
+        const side=(id:string|null,source:string)=>id??winners.get(source)??null;
+        const a=byId.get(side(game.home,game.homeFrom)??""),b=byId.get(side(game.away,game.awayFrom)??"");
+        const won=game.winner??(a&&b?play(a,b).franchiseId:null);
+        winners.set(`Winner of game ${game.match}`,won);if(game.place===1)title=won;
+      }
+      if(title)totals.get(title)!.champion++;
+      continue;
+    }
     const wild=[play(seeded[2],seeded[5]),play(seeded[3],seeded[4])].sort((a,b)=>seeded.indexOf(a)-seeded.indexOf(b));
     const semiA=play(seeded[0],wild[1]),semiB=play(seeded[1],wild[0]); totals.get(play(semiA,semiB).franchiseId)!.champion++;
   }

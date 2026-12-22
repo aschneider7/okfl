@@ -1,6 +1,7 @@
 import type {AccountProfile} from "@/lib/accountIdentity";
 import {buildAwardsRace} from "@/lib/leagueAwards";
 import {buildLeagueDashboard,simulatePlayoffOdds} from "@/lib/liveLeague";
+import {gameLabel,playoffStatus} from "@/lib/playoffs";
 import type {LivePowerSnapshot} from "@/lib/livePowerRankings";
 import {buildPowerRankings,type PowerRanking} from "@/lib/powerRankings";
 import {draftPlayerKey} from "@/lib/draftRankings";
@@ -39,7 +40,11 @@ export function buildMyFranchiseDashboard(input:{account:AccountProfile;data:OKF
   const odds=simulatePlayoffOdds(dashboard,2500).find((row)=>row.franchiseId===account.franchiseId)||null;
   const ranking=power.find((row)=>row.franchiseId===account.franchiseId)||null;
   const upcoming=dashboard.matchups.find((game)=>!game.complete&&game.week>=dashboard.currentWeek&&(game.home.franchiseId===account.franchiseId||game.away.franchiseId===account.franchiseId))||null;
-  const matchup=upcoming?{week:upcoming.week,opponent:upcoming.home.franchiseId===account.franchiseId?upcoming.away:upcoming.home,myTeam:upcoming.home.franchiseId===account.franchiseId?upcoming.home:upcoming.away}:null;
+  const playoffs=playoffStatus(dashboard,account.franchiseId);
+  // Sleeper publishes playoff pairings late, so fall back to the bracket for the next opponent.
+  const nextId=playoffs?.next?(playoffs.next.home===account.franchiseId?playoffs.next.away:playoffs.next.home):null;
+  const nextOpponent=dashboard.standings.find((row)=>row.franchiseId===nextId);
+  const matchup=!upcoming&&nextOpponent&&standing?{week:playoffs!.next!.week,opponent:nextOpponent,myTeam:standing}:upcoming?{week:upcoming.week,opponent:upcoming.home.franchiseId===account.franchiseId?upcoming.away:upcoming.home,myTeam:upcoming.home.franchiseId===account.franchiseId?upcoming.home:upcoming.away}:null;
   const roster=(snapshot?.rosters||[]).find((row:any)=>row.franchise_id===account.franchiseId);const starters=new Set((roster?.starters||[]).map(String));
   const latestRow=(snapshot?.matchups||[]).filter((row:any)=>row.franchise_id===account.franchiseId&&Number(row.points)>0).sort((a:any,b:any)=>Number(b.week)-Number(a.week))[0];
   const rosterPlayers=(roster?.players||[]).map(String).map((id:string)=>{const player=directory[id]||{};return{id,name:playerName(player,id),position:String(player.position||"FLEX"),team:String(player.team||"FA"),starter:starters.has(id),latestPoints:Number(latestRow?.players_points?.[id]||0)}}).sort((a:any,b:any)=>Number(b.starter)-Number(a.starter)||b.latestPoints-a.latestPoints||a.position.localeCompare(b.position));
@@ -56,5 +61,5 @@ export function buildMyFranchiseDashboard(input:{account:AccountProfile;data:OKF
   const activity=[...(input.activity||[]).map((row:any)=>({id:row.id,type:row.event_type,title:row.title,detail:row.detail,createdAt:row.created_at})),...archiveActivity].slice(0,10);
   const notifications=(input.notifications||[]).map((row:any)=>({id:row.id,kind:row.kind,title:row.title,body:row.body,href:row.href,read:Boolean(row.read_at),createdAt:row.created_at}));
   const profile={teamDisplayName:input.profile?.team_display_name||account.franchiseName,avatarUrl:input.profile?.avatar_url||"",primaryColor:input.profile?.primary_color||"#171915",accentColor:input.profile?.accent_color||"#c8ff38",bio:input.profile?.bio||"",motto:input.profile?.motto||""};
-  return {generatedAt:new Date().toISOString(),profile,identity:{...account},season:{available:dashboard.available,currentWeek:dashboard.currentWeek,completedWeek:dashboard.completedWeek,standing,matchup,odds,power:ranking},roster:rosterPlayers,keepers:{status:input.keeperSubmission?.status||"not submitted",submittedAt:input.keeperSubmission?.submitted_at||null,recommendations:keeperRecommendations},trade:{needs,targets},awards:{throughWeek:awards?.throughWeek||0,rows:awardRows},career:{metric,finishes,badges:badges(metric),rivalries:rivalries(liveData,account.franchiseId)},inbox:{unread:notifications.filter((row)=>!row.read).length,counts:{offers:notifications.filter((row)=>row.kind==="offer"&&!row.read).length,polls:notifications.filter((row)=>row.kind==="poll"&&!row.read).length,notifications:notifications.filter((row)=>row.kind==="notification"&&!row.read).length},items:notifications},activity};
+  return {generatedAt:new Date().toISOString(),profile,identity:{...account},season:{available:dashboard.available,currentWeek:dashboard.currentWeek,completedWeek:dashboard.completedWeek,standing,matchup,odds,power:ranking,playoffs:playoffs?{state:playoffs.state,label:playoffs.label,detail:playoffs.detail,game:gameLabel(playoffs.next)}:null},roster:rosterPlayers,keepers:{status:input.keeperSubmission?.status||"not submitted",submittedAt:input.keeperSubmission?.submitted_at||null,recommendations:keeperRecommendations},trade:{needs,targets},awards:{throughWeek:awards?.throughWeek||0,rows:awardRows},career:{metric,finishes,badges:badges(metric),rivalries:rivalries(liveData,account.franchiseId)},inbox:{unread:notifications.filter((row)=>!row.read).length,counts:{offers:notifications.filter((row)=>row.kind==="offer"&&!row.read).length,polls:notifications.filter((row)=>row.kind==="poll"&&!row.read).length,notifications:notifications.filter((row)=>row.kind==="notification"&&!row.read).length},items:notifications},activity};
 }

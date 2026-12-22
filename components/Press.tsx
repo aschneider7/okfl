@@ -1,6 +1,7 @@
 import Link from "next/link";
 import type {LeagueDashboard} from "@/lib/liveLeague";
 import {matchupInfo} from "@/lib/gameDay";
+import {bracketGame,gameLabel} from "@/lib/playoffs";
 import {weeklyReports} from "@/lib/weeklyReports";
 import {Awards} from "./ReportCards";
 
@@ -12,6 +13,7 @@ export function Press({dashboard:d,snapshot,week}:{dashboard:LeagueDashboard;sna
     <section className="pressBlock">
       <header><h2>Box scores</h2><Link href="/report-cards">Manager grades →</Link></header>
       {d.matchups.filter(g=>g.week===week&&g.complete).map(g=><div key={g.matchupId} className="boxScore">
+        {bracketGame(d,g)&&<small>{gameLabel(bracketGame(d,g))}</small>}
         <Link href={"/franchises/"+g.home.franchiseId}>{g.home.franchise}</Link>
         <strong>{g.homePoints.toFixed(2)} – {g.awayPoints.toFixed(2)}</strong>
         <Link href={"/franchises/"+g.away.franchiseId}>{g.away.franchise}</Link>

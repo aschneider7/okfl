@@ -1,6 +1,7 @@
 "use client";
 
 import {WarRoom} from "./WarRoom";
+import {bracketGame,byeTeams,gameLabel,playoffStatus,titleGame} from "@/lib/playoffs";
 import Link from "next/link";
 import {useEffect,useMemo,useState} from "react";
 import {simulatePlayoffOdds,type LeagueDashboard,type LiveMatchup} from "@/lib/liveLeague";
@@ -18,10 +19,11 @@ export function ScoreStrip({dashboard:d,snapshot}:Props){
   return <section className="scoreStrip" aria-label="Weekly scoreboard">
     <Link href="/live-league"><small>Week {week}</small>Game Day →</Link>
     {games.map(g=><Link key={g.matchupId} href="/live-league">
-      <small>{matchupInfo(snapshot,g).status}</small>
+      <small>{[gameLabel(bracketGame(d,g)),matchupInfo(snapshot,g).status].filter(Boolean).join(" · ")}</small>
       <span>{g.home.franchise}<b>{g.homePoints.toFixed(2)}</b></span>
       <span>{g.away.franchise}<b>{g.awayPoints.toFixed(2)}</b></span>
     </Link>)}
+    {byeTeams(d,week).length>0&&<Link href="/playoff-odds"><small>First-round bye</small>{byeTeams(d,week).map(team=><span key={team.franchiseId}>{team.franchise}</span>)}</Link>}
   </section>;
 }
 
@@ -31,6 +33,10 @@ export function FranchiseBrief({dashboard:d,franchiseId}:{dashboard:LeagueDashbo
   const opponent=game?.home===team?game?.away:game?.home;
   const odds=useMemo(()=>team&&d.standings.length===10?simulatePlayoffOdds(ifScoresHold(d),1000).find(o=>o.franchiseId===franchiseId):null,[team,d,franchiseId]);
   if(!team)return null;
+  const playoffs=playoffStatus(d,team.franchiseId);
+  if(playoffs)return <div className="homeCalmLeader"><span>My franchise · {playoffs.label}</span>
+    <b>{team.franchise}</b><small>{playoffs.detail}</small>
+    <small>Finished {team.wins}–{team.losses}{team.ties?"–"+team.ties:""}, #{d.standings.indexOf(team)+1} in the regular season</small></div>;
   return <div className="homeCalmLeader"><span>My franchise · #{d.standings.indexOf(team)+1}</span>
     <b>{team.franchise}</b><small>{team.wins}–{team.losses}{team.ties?"–"+team.ties:""}{opponent?" · vs "+opponent.franchise:""}</small>
     {odds&&<small>{d.completedWeek===14?(odds.playoff?"Playoff berth secured":"Outside the playoff field"):odds.playoff.toFixed(1)+"% playoff chance"+(ifScoresHold(d)!==d?" if scores hold":"")}</small>}
@@ -52,10 +58,10 @@ export function Deadlines(){
   </Link>;
 }
 
-function Game({g,snapshot}:{g:LiveMatchup;snapshot:any}){
+function Game({g,snapshot,label}:{g:LiveMatchup;snapshot:any;label:string}){
   const {home,away,status,chance,close}=matchupInfo(snapshot,g);
   return <article className="gdGame" data-close={close}>
-    <header><strong>{close?"Red zone · "+Math.abs(g.homePoints-g.awayPoints).toFixed(2)+" apart":status}</strong>
+    <header><strong>{close?"Red zone · "+Math.abs(g.homePoints-g.awayPoints).toFixed(2)+" apart":status}{label&&" · "+label}</strong>
       <span>{chance===null?"Points":"Est. win"}</span></header>
     {[g.home,g.away].map((team,i)=>{
       const side=i?away:home;
@@ -70,17 +76,14 @@ function Game({g,snapshot}:{g:LiveMatchup;snapshot:any}){
   </article>;
 }
 
-export function Bracket({snapshot,dashboard:d}:Props){
-  const bracket:any[]=snapshot?.winners_bracket??[];
-  if(!bracket.length||d.completedWeek<14)return null;
-  function name(id:number,from:any){
-    const fid=snapshot.rosters.find((r:any)=>r.roster_id===id)?.franchise_id;
-    return d.standings.find(t=>t.franchiseId===fid)?.franchise??(from?.w?"Winner of "+from.w:"TBD");
-  }
+export function Bracket({dashboard:d}:{dashboard:LeagueDashboard}){
+  const bracket=(d.bracket??[]).filter(titleGame);
+  if(!bracket.length)return null;
+  const name=(id:string|null,from:string)=>d.standings.find(t=>t.franchiseId===id)?.franchise??from;
   return <section className="gdPanel"><h2>Championship bracket</h2><div className="gdColumns">
     {[1,2,3].map(round=><div key={round}><h3>{["Wild card","Semifinals","Championship"][round-1]}</h3>
-      {bracket.filter(b=>b.r===round&&(!b.p||b.p===1)).map(b=><p key={b.m}><small>Game {b.m}</small>
-        <strong>{name(b.t1,b.t1_from)} vs {name(b.t2,b.t2_from)}</strong>{b.w&&<small>Winner · {name(b.w,null)}</small>}</p>)}</div>)}
+      {bracket.filter(g=>g.round===round).map(g=><p key={g.key}><small>Game {g.match}</small>
+        <strong>{name(g.home,g.homeFrom)} vs {name(g.away,g.awayFrom)}</strong>{g.winner&&<small>{g.official?"Winner":"Won on final score"} · {name(g.winner,"")}</small>}</p>)}</div>)}
   </div></section>;
 }
 
@@ -99,12 +102,12 @@ export function GameDay({dashboard:d,snapshot}:Props){
         {[...new Set(d.matchups.map(g=>g.week))].sort((a,b)=>b-a).map(w=><option key={w} value={w}>Week {w}</option>)}
       </select></header>
       {!selection&&week<d.currentWeek&&<p>Week {d.currentWeek} pairings are pending. Showing the latest published matchups.</p>}
-      <div className="gdGrid">{games.map(g=><Game key={g.matchupId} g={g} snapshot={snapshot}/>)}</div>
+      <div className="gdGrid">{games.map(g=><Game key={g.matchupId} g={g} snapshot={snapshot} label={gameLabel(bracketGame(d,g))}/>)}</div>
       {!games.length&&<p>Waiting for Sleeper to publish the schedule.</p>}
       <div className="gdLine"><Link href="/start-sit">Compare starters and bench →</Link></div>
       <details><summary>How estimates work</summary>Full-PPR forecasts blend ESPN and Sleeper using recent position accuracy. Missing forecasts fall back to one source, recent scoring or a position average. Live totals keep earned points and estimate the rest using the game clock and scoring pace. Win odds compare projected margins with uncertainty left in both lineups. Missing game status falls back to power ratings and the score. These estimates are approximate.</details>
     </section>
-    <Bracket dashboard={d} snapshot={snapshot}/>
+    <Bracket dashboard={d}/>
     {week===d.currentWeek&&odds.length>0&&<section className="gdPanel"><h2>If scores hold</h2><p>Projected standings and playoff chances from 1,000 simulations.</p>
       {held.standings.map((t,i)=><div className="gdLine" key={t.franchiseId}><b>{i+1}. {t.franchise}</b><span>{t.wins}–{t.losses}{t.ties?"–"+t.ties:""}</span><strong>{odds.find(o=>o.franchiseId===t.franchiseId)?.playoff.toFixed(1)}%</strong></div>)}
     </section>}
