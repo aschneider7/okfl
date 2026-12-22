@@ -66,10 +66,10 @@ export function buildLeagueDashboard(snapshot:any,power:PowerRanking[],franchise
     {label:"Closest finish",value:closeGame?`${closeGame.home.franchise} vs ${closeGame.away.franchise}`:"Not played",detail:closeGame?`${Math.abs(closeGame.homePoints-closeGame.awayPoints).toFixed(2)}-point margin`:"Appears after Week 1"},
     {label:"Hottest team",value:hot?.franchise??"No streak yet",detail:hot?`${hot.streak} current streak`:"The race starts in Week 1"}
   ];
-  const playerName=(id:string)=>snapshot.feed?.names?.[id]?.name;
+  const playerName=(id:string)=>snapshot.feed?.names?.[id]?.name??snapshot.profiles?.[id]?.name;
   const moveDetail=(tx:any)=>["adds","drops"].map((key)=>{
     const names=(tx[key]??[]).map((p:any)=>playerName(p.player_id)).filter(Boolean);
-    return tx[key]?.length?(key==="adds"?"Added ":"Dropped ")+(names.join(", ")||tx[key].length):"";
+    return tx[key]?.length?(key==="adds"?"Added ":"Dropped ")+(names.join(", ")||(tx[key].length===1?"a player":tx[key].length+" players")):"";
   }).filter(Boolean).join(" · ");
   const activity=[...(snapshot.trades??[]).map((trade:any)=>({type:"Trade",title:(trade.sides??[]).map((side:any)=>side.franchise).filter(Boolean).join(" ↔ ")||"Completed trade",detail:(trade.sides??[]).flatMap((s:any)=>s.players_received??[]).map(playerName).filter(Boolean).join(", ")||`Week ${trade.week??"—"} · ${(trade.sides??[]).reduce((sum:number,side:any)=>sum+(side.players_received?.length??0),0)} players moved`,time:Number(trade.created_at_ms??trade.created??0)})),...(snapshot.transactions??[]).filter((tx:any)=>tx.type!=="trade"&&tx.status==="complete").map((tx:any)=>({type:tx.type==="waiver"?"Waiver":"Move",title:`${tx.type==="waiver"?"Waiver claim":"Roster move"}`,detail:moveDetail(tx)||`${(tx.adds??[]).length} added · ${(tx.drops??[]).length} dropped`,time:Number(tx.created_at_ms??tx.created??0)}))].sort((a,b)=>b.time-a.time).slice(0,6);
   const bracket=completedWeek>=14?resolveBrackets(snapshot,matchups,standings):[];
