@@ -755,12 +755,8 @@ export function SearchHome() {
     <>
       <section className="searchHero scoutSearch">
         <div className="searchHeroInner">
-          <span className="eyebrow">The scouting desk</span>
-          <h1>What do you want to know?</h1>
-          <p>
-            Search five seasons of league history, compare franchises, trace any player,
-            or pull a live NFL fantasy score.
-          </p>
+          <h2>Search league history</h2>
+          <p>Look up any player, trade, rivalry or season since 2022.</p>
 
           <div className="predictiveSearch">
             <div className="searchControls">
@@ -772,7 +768,7 @@ export function SearchHome() {
                 onFocus={() => setFocused(true)}
                 onBlur={() => window.setTimeout(() => setFocused(false), 140)}
                 onKeyDown={handleKeyDown}
-                placeholder="Try: CMC 2024 Week 11 PPR points, who owned Puka, Shnoods vs Sammy…"
+                placeholder="Player, manager or question"
                 aria-label="Search OKFL history"
                 aria-autocomplete="list"
                 aria-expanded={focused && predictiveSuggestions.length > 0}
