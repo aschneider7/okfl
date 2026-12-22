@@ -1,6 +1,7 @@
 "use client";
 
 import {ScoreStrip,Deadlines,FranchiseBrief} from "@/components/GameDay";
+import {recapWeek} from "@/lib/commissionerRecap";
 import {LeagueRefresh} from "@/components/LeagueRefresh";
 import Link from "next/link";
 import {useAuth} from "@/components/AuthProvider";
@@ -59,6 +60,7 @@ export default function Home(){
         <div className="homeCalmActions">
           <Link href={accountHref}>{accountLabel}<span>→</span></Link>
           <Link href="/live-league">Open Game Day</Link>
+          <Link href="/start-sit">Start / Sit</Link>
         </div>
       </div>
       <aside className="homeCalmSnapshot" aria-label="League snapshot">
@@ -90,7 +92,7 @@ export default function Home(){
     <section className="homeCalmNow">
       <div className="homeCalmStories">
         <Link href="/weekly-recap" className="homeCalmStory primary">
-          <span>Weekly recap</span><h3>{dashboard.completedWeek?`Week ${dashboard.completedWeek} in review`:"The week, explained."}</h3><p>{dashboard.completedWeek&&dashboard.awards[1]?.value!=="Not played"?dashboard.awards[1]?.value+" · "+dashboard.awards[1]?.detail:"Matchup stories, standout performances and playoff implications."}</p><b>Read the latest recap →</b>
+          <span>Weekly recap</span><h3>{recapWeek(dashboard)?`Week ${recapWeek(dashboard)} after dark`:"The week, explained."}</h3><p>Final scores, bench regrets and the group chat’s worst takes. NSFW.</p><b>Read the latest recap →</b>
         </Link>
         <div className="homeCalmStoryPair">
           <Link href="/league-awards" className="homeCalmStory"><span>Awards race</span><h3>Who is leading?</h3><p>Follow every player and manager award.</p><b>View the ballot →</b></Link>

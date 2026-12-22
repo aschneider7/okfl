@@ -1,3 +1,4 @@
+import {liveEstimate,type Forecast} from "./projections.ts";
 import type {LeagueDashboard,LiveMatchup} from "./liveLeague";
 
 export function mergeScores(saved:any,feed:any){
@@ -25,29 +26,45 @@ export function lineup(snapshot:any,week:number,id:string){
   const row=snapshot?.matchups?.find((r:any)=>r.week===week&&r.franchise_id===id);
   const feed=snapshot?.feed;
   const starters:string[]=row?.starters??[];
+  const fullSchedule=feed?.teams&&Object.keys(feed.teams).length>=24;
   const players=Array.from(new Set<string>([...starters,...(row?.players??[])])).filter(pid=>pid&&pid!=="0").map(pid=>{
     const p=feed?.names[pid];
     const slot=starters.indexOf(pid);
     const points=Number(row.players_points?.[pid]??row.starters_points?.[slot]??0);
-    const phase=week===feed?.week?feed.teams[p?.team]:undefined;
-    return {pid,name:p?.name??"Player "+pid,position:p?.position,slot,points,phase};
+    const current=week===feed?.week;
+    const phase=current?(feed.teams[p?.team]??(fullSchedule&&p?.team?"bye":undefined)):undefined;
+    const forecast:Forecast|undefined=current?feed.forecasts?.[pid]:undefined;
+    const left=phase==="post"?0:feed?.left?.[p?.team]??(phase==="in" ? .5 : 1);
+    const reserve=snapshot.rosters?.find((r:any)=>r.franchise_id===id)?.reserve?.includes(pid);
+    const out=phase==="bye"||reserve||["Out","IR","Suspended","PUP","NFI"].includes(p?.injury);
+    const unavailable=phase==="bye"?"Bye":reserve?"IR":out?p.injury:!phase?"No game data":phase!=="pre"?"Locked":"";
+    const base=forecast?.base??averages[p?.position]??8;
+    const projection=out||!current?points:liveEstimate(base,points,left,phase);
+    const deviation=Math.max(4,Math.min(13,base*.45+2));
+    return {pid,name:p?.name??"Player "+pid,position:p?.position,team:p?.team,injury:p?.injury,opponent:feed?.opponents?.[p?.team],kickoff:feed?.kickoffs?.[p?.team],slot,slotName:feed?.slots?.[slot]??p?.position,points,phase,forecast,unavailable,projection,variance:out?0:deviation**2*left};
   });
   const active=players.filter(p=>p.slot>=0);
   const known=active.length>0&&active.every(p=>p.phase);
-  const remaining=known?active.filter(p=>p.phase!=="post").length:null;
-  const projection=known?active.reduce((total,p)=>total+(p.phase==="pre"?(averages[p.position]??10):p.phase==="in"?Math.max(0,(averages[p.position]??10)-p.points)*.5:0),Number(row.points)):null;
-  return {players,remaining,projection};
+  const remaining=known?active.filter(p=>p.phase!=="post"&&p.variance>0).length:null;
+  const projection=known?active.reduce((sum,p)=>sum+p.projection-p.points,Number(row.points)):null;
+  const variance=active.reduce((sum,p)=>sum+p.variance,0);
+  return {players,remaining,projection,variance};
+}
+
+export function winPercent(margin:number,variance:number){
+  const signal=1.7*margin/Math.sqrt(Math.max(1,variance));
+  return Math.max(1,Math.min(99,Math.round(100/(1+Math.exp(-signal)))));
 }
 
 export function matchupInfo(snapshot:any,g:LiveMatchup){
   const home=lineup(snapshot,g.week,g.home.franchiseId),away=lineup(snapshot,g.week,g.away.franchiseId);
   const started=g.homePoints!==0||g.awayPoints!==0||[...home.players,...away.players].some(p=>p.slot>=0&&(p.phase==="post"||p.phase==="in"));
-  const finished=g.complete||(home.remaining===0&&away.remaining===0);
+  const finished=g.complete||(started&&home.remaining===0&&away.remaining===0);
   const status=finished?"Final":started?"Live":"Scheduled";
   const projected=home.projection!==null&&away.projection!==null;
   const margin=projected?home.projection!-away.projection!:g.homePoints-g.awayPoints;
   const strength=(g.home.power-g.away.power)/52;
-  const chance=finished?null:Math.round(100/(1+Math.exp(-(strength+(started?margin/18:0)))));
+  const chance=finished?null:projected?winPercent(margin,home.variance+away.variance):Math.round(100/(1+Math.exp(-(strength+(started?margin/18:0)))));
   return {home,away,status,chance,close:status==="Live"&&Math.abs(g.homePoints-g.awayPoints)<=10};
 }
 

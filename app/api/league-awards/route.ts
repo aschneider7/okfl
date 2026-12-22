@@ -17,7 +17,7 @@ export async function GET(){
     const [snapshot,powerSnapshot,directoryResponse]=await Promise.all([
       readSleeperSnapshot(),
       readLatestLivePowerSnapshot().catch(()=>null),
-      fetch("https://api.sleeper.app/v1/players/nfl",{next:{revalidate:60*60*24}})
+      fetch("https://api.sleeper.app/v1/players/nfl",{cache:"no-store",signal:AbortSignal.timeout(9000)})
     ]);
     if(!snapshot)return NextResponse.json({available:false});
     if(!directoryResponse.ok)throw new Error(`Sleeper player directory returned ${directoryResponse.status}`);

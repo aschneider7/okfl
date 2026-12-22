@@ -65,6 +65,7 @@ function Game({g,snapshot}:{g:LiveMatchup;snapshot:any}){
       </Link>;
     })}
     {chance!==null&&<div className="gdBar"><i style={{width:chance+"%"}}/></div>}
+    <details><summary>Player scores and projections</summary>{[home,away].map((side,i)=><div key={i}><h3>{i?g.away.franchise:g.home.franchise}</h3>{side.players.filter(p=>p.slot>=0).sort((a,b)=>a.slot-b.slot).map(p=><div className="gdLine" key={p.pid}><b>{p.name}<small>{p.position} · {status==="Final"?"Final":p.phase==="in"?"In play":p.phase==="post"?"Final":p.opponent||"Pending"}</small></b><span>{p.points.toFixed(2)}</span>{status!=="Final"&&<strong>{p.phase?p.projection.toFixed(1):"—"} est.</strong>}</div>)}</div>)}</details>
   </article>;
 }
 
@@ -98,7 +99,8 @@ export function GameDay({dashboard:d,snapshot}:Props){
       {!selection&&week<d.currentWeek&&<p>Week {d.currentWeek} pairings are pending. Showing the latest published matchups.</p>}
       <div className="gdGrid">{games.map(g=><Game key={g.matchupId} g={g} snapshot={snapshot}/>)}</div>
       {!games.length&&<p>Waiting for Sleeper to publish the schedule.</p>}
-      <details><summary>How estimates work</summary>Win estimates combine power ratings with the score margin once play starts. With NFL status available, projected totals add position averages for unstarted players and half the gap to that average for active players below it. Players left includes active starters. These are OKFL estimates. Scores come from Sleeper and game statuses from ESPN.</details>
+      <div className="gdLine"><Link href="/start-sit">Compare starters and bench →</Link></div>
+      <details><summary>How estimates work</summary>Full-PPR forecasts blend ESPN and Sleeper using recent position accuracy. Missing forecasts fall back to one source, recent scoring or a position average. Live totals keep earned points and estimate the rest using the game clock and scoring pace. Win odds compare projected margins with uncertainty left in both lineups. Missing game status falls back to power ratings and the score. These estimates are approximate.</details>
     </section>
     <Bracket dashboard={d} snapshot={snapshot}/>
     {week===d.currentWeek&&odds.length>0&&<section className="gdPanel"><h2>If scores hold</h2><p>Projected standings and playoff chances from 1,000 simulations.</p>
