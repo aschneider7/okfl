@@ -79,3 +79,15 @@ const saved=pregameRows(feed,before);
 assert.deepEqual(saved.map((r:any)=>[r.player_id,r.blended,r.starter,r.franchise_id]),[["a",12,true,"F01"]],"Only players who have not kicked off are saved");
 assert.equal(pregameRows(feed,new Date("2026-12-25T02:00:00Z")).length,0,"A frozen pregame number is never overwritten");
 console.log("Pregame projection snapshot checks passed.");
+
+import {lineup,staleOut} from "../lib/gameDay.ts";
+const projected={sleeper:20,espn:19,base:19.5,weight:.5,samples:40,source:"Blend"},tuesday=Date.parse("2026-12-22T22:00:00Z"),sunday="2026-12-28T01:20:00Z";
+assert.equal(staleOut("Out",projected,sunday,tuesday),true,"Last week's Out is not this week's verdict");
+assert.equal(staleOut("Out",projected,sunday,Date.parse("2026-12-26T12:00:00Z")),false,"Within two days of kickoff, Out means out");
+assert.equal(staleOut("Out",{...projected,sleeper:0,espn:0},sunday,tuesday),false,"No source expects him to play");
+assert.equal(staleOut("IR",projected,sunday,tuesday),false);
+const soon=new Date(Date.now()+5*86400000).toISOString();
+const team=(injury:string)=>lineup({feed:{week:16,names:{t:{name:"T",position:"QB",team:"JAX",injury}},teams:{JAX:"pre"},kickoffs:{JAX:soon},forecasts:{t:projected}},rosters:[{franchise_id:"F01"}],matchups:[{week:16,franchise_id:"F01",points:0,starters:["t"],players:["t"]}]},16,"F01").players[0];
+assert.equal(team("Out").projection,19.5);assert.equal(team("Out").unavailable,"");
+assert.equal(team("IR").projection,0);
+console.log("Injury freshness checks passed.");
