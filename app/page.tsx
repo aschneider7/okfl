@@ -24,7 +24,7 @@ export default function Home(){
   const {data}=useData();
   const {account}=useAuth();
   const {dashboard,power:livePower,status,modelLabel,loading,snapshot}=useLeagueDashboard(data);
-  if(!data)return <Loading/>;
+  if(!data||loading)return <Loading/>;
 
   const archiveSeason=2025;
   const archiveStandings=data.regular_standings

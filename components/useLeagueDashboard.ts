@@ -6,12 +6,16 @@ import type {OKFLData} from "@/lib/types";
 import {buildPowerRankings,type PowerRanking} from "@/lib/powerRankings";
 import {buildLeagueDashboard,type LeagueDashboard} from "@/lib/liveLeague";
 
+// The last good result, kept while someone moves between pages so they never see a stale or empty first paint.
+let lastState:any=null;
+
 export function useLeagueDashboard(data:OKFLData|null){
   const fallback=useMemo(()=>data?buildPowerRankings(data):[],[data]);
-  const [state,setState]=useState({
-    loading:true, refreshing:false, failed:false, syncFailed:false, snapshot:null as any,
-    power:[] as PowerRanking[], modelLabel:"", checkedAt:0
+  const [state,setState]=useState<{loading:boolean;refreshing:boolean;failed:boolean;syncFailed:boolean;snapshot:any;power:PowerRanking[];modelLabel:string;checkedAt:number}>(()=>lastState??{
+    loading:true, refreshing:false, failed:false, syncFailed:false, snapshot:null,
+    power:[], modelLabel:"", checkedAt:0
   });
+  useEffect(()=>{if(state.snapshot&&!state.loading)lastState={...state,refreshing:false}},[state]);
   const refreshNow=useRef(()=>{});
   useEffect(()=>{
     let active=true;

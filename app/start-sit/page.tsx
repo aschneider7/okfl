@@ -2,7 +2,8 @@
 
 import {useState} from "react";
 import Link from "next/link";
-import {useAuth} from "@/components/AuthProvider";
+import {useMyTeam} from "@/components/useMyTeam";
+import {gameLabel,playoffStatus} from "@/lib/playoffs";
 import {useData} from "@/components/DataProvider";
 import {useLeagueDashboard} from "@/components/useLeagueDashboard";
 import {LeagueRefresh} from "@/components/LeagueRefresh";
@@ -25,12 +26,18 @@ function Card({player,label}:{player:Player;label:string}){
 }
 
 export default function StartSit(){
-  const {account}=useAuth();
+  const {team,choose}=useMyTeam();
   const {data}=useData();
   const {dashboard:d,snapshot,loading,status}=useLeagueDashboard(data);
-  const [opponent,setOpponent]=useState(""),[team,setTeam]=useState(""),[starter,setStarter]=useState(""),[bench,setBench]=useState("");
+  const [opponent,setOpponent]=useState(""),[starter,setStarter]=useState(""),[bench,setBench]=useState("");
   if(!data||loading)return <Loading/>;
-  const id=team||account?.franchiseId||d.standings[0]?.franchiseId||"";
+  const pick=(id:string)=>{choose(id);setOpponent("");setStarter("");setBench("")};
+  const id=d.standings.some(t=>t.franchiseId===team)?team:"";
+  if(!id)return <Page title="Start or sit?" subtitle={"Week "+d.currentWeek+" · Two quarterbacks · Full PPR"}>
+    <LeagueRefresh status={status}/>
+    <section className="gdPanel teamPicker"><h2>Which team is yours?</h2><p>We’ll remember it on this device.</p>
+      <div>{d.standings.map(t=><button type="button" key={t.franchiseId} onClick={()=>pick(t.franchiseId)}>{t.franchise}<small>{t.manager}</small></button>)}</div></section>
+  </Page>;
   const own=lineup(snapshot,d.currentWeek,id);
   const {players}=own;
   const options=(p:Player)=>players.filter(b=>b.slot<0&&fits(p.slotName,b.position)&&!b.unavailable).sort((a,b)=>b.projection-a.projection);
@@ -42,7 +49,10 @@ export default function StartSit(){
   const difference=first&&second?second.projection-first.projection:0;
   const game=d.matchups.find(g=>g.week===d.currentWeek&&(g.home.franchiseId===id||g.away.franchiseId===id));
   const mine=own;
-  const other=game?(game.home.franchiseId===id?game.away:game.home):d.standings.find(t=>t.franchiseId===opponent&&t.franchiseId!==id);
+  // Sleeper posts playoff pairings late, so take the opponent from the bracket until then.
+  const next=playoffStatus(d,id)?.next;
+  const nextId=!game&&next?.week===d.currentWeek?(next.home===id?next.away:next.home):null;
+  const other=game?(game.home.franchiseId===id?game.away:game.home):d.standings.find(t=>t.franchiseId===(nextId||opponent)&&t.franchiseId!==id);
   const rival=other?lineup(snapshot,d.currentWeek,other.franchiseId):null;
   const margin=mine?.projection!=null&&rival?.projection!=null?mine.projection-rival.projection:null;
   const variance=(mine?.variance??0)+(rival?.variance??0);
@@ -51,7 +61,7 @@ export default function StartSit(){
     <div className="gameDay">
       <section className="gdPanel">
         <div className="ssInputs">
-          <label>Franchise<select value={id} onChange={e=>{setTeam(e.target.value);setOpponent("");setStarter("");setBench("")}}>
+          <label>Franchise<select value={id} onChange={e=>pick(e.target.value)}>
             {d.standings.map(t=><option value={t.franchiseId} key={t.franchiseId}>{t.franchise}</option>)}
           </select></label>
           <label>Current starter<select value={first?.pid??""} disabled={!first} onChange={e=>{setStarter(e.target.value);setBench("")}}>
@@ -61,13 +71,13 @@ export default function StartSit(){
             {choices.map(p=><option key={p.pid} value={p.pid}>{p.name} · {pts(p.projection)}</option>)}
           </select></label>
         </div>
-        {!game&&<label className="ssOpponent">What-if opponent
+        {!game&&!nextId&&<label className="ssOpponent">What-if opponent
           <select value={opponent} onChange={e=>setOpponent(e.target.value)}>
             <option value="">Choose a team to estimate win odds</option>
             {d.standings.filter(t=>t.franchiseId!==id).map(t=><option value={t.franchiseId} key={t.franchiseId}>{t.franchise}</option>)}
           </select>
         </label>}
-        {other&&margin!=null&&variance>0&&<div className="gdLine"><b>{game?"Matchup":"Hypothetical"} vs {other.franchise}</b><span>{pts(mine.projection)} – {pts(rival?.projection)}</span><strong>{winPercent(margin,variance)}% to win</strong></div>}
+        {other&&margin!=null&&variance>0&&<div className="gdLine"><b>{game?"Matchup":nextId?gameLabel(next):"Hypothetical"} vs {other.franchise}</b><span>{pts(mine.projection)} – {pts(rival?.projection)}</span><strong>{winPercent(margin,variance)}% to win</strong></div>}
         {first&&second?<div aria-live="polite">
           <div className="ssVerdict"><strong>{!first.unavailable&&Math.abs(difference)<.05?"Toss-up":(first.unavailable||difference>0?"Start "+second.name:"Keep "+first.name)}</strong>
             <span>{pts(Math.abs(difference))} projected points apart{Math.abs(difference)<2?" · Close call":""}</span>

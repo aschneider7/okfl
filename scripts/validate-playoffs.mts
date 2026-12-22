@@ -70,3 +70,12 @@ assert.equal(awards.final,true,"Awards lock after the championship");
 assert.equal(buildAwardsRace({rosters,matchups:[]},directory,[],d).throughWeek,15);
 console.log("Playoff bracket, eliminations, odds, recap and awards checks passed.");
 if(process.env.SHOW)console.log(recap.headline+"\n"+recap.dek+"\n\n"+recap.sections.map(s=>s.label+"\n"+s.body).join("\n\n"));
+
+import {pregameRows} from "../lib/forecastSnapshot.ts";
+const before=new Date("2026-12-24T16:00:00Z"),feed={week:16,rosters:[{roster_id:1,franchise_id:"F01"}],teams:{PHI:"pre",HOU:"in"},kickoffs:{PHI:"2026-12-25T01:15:00Z",HOU:"2026-12-24T15:00:00Z"},
+  names:{a:{name:"Waiting",position:"RB",team:"PHI"},b:{name:"Playing",position:"WR",team:"HOU"},c:{name:"No game",position:"TE",team:"BYE"}},
+  forecasts:{a:{base:12,sleeper:11,espn:13,weight:.5,source:"Blend"},b:{base:9},c:{base:5}},matchups:[{week:16,roster_id:1,starters:["a"],players:["a","b","c"]},{week:15,roster_id:1,players:["a"]}]};
+const saved=pregameRows(feed,before);
+assert.deepEqual(saved.map((r:any)=>[r.player_id,r.blended,r.starter,r.franchise_id]),[["a",12,true,"F01"]],"Only players who have not kicked off are saved");
+assert.equal(pregameRows(feed,new Date("2026-12-25T02:00:00Z")).length,0,"A frozen pregame number is never overwritten");
+console.log("Pregame projection snapshot checks passed.");

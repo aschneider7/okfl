@@ -4,7 +4,8 @@ import {sleeperDraftSyncSummary} from "@/lib/sleeperDraftSync";
 
 export const SLEEPER_LEAGUE_ID = "1381102523590389760";
 export const OKFL_LEAGUE_ID = "okfl";
-export const SYNC_SEASON = 2026;
+import {SYNC_SEASON} from "./season";
+export {SYNC_SEASON};
 const API = "https://api.sleeper.app/v1";
 
 const identityAliases: Record<string, string> = {

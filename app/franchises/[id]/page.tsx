@@ -10,8 +10,8 @@ import {buildFranchiseProfile} from "@/lib/franchiseProfiles";
 
 function View(){
   const params=useParams<{id:string}>();
-  const {data,dashboard,snapshot}=useLiveFranchiseData();
-  if(!data)return <Loading/>;
+  const {data,dashboard,snapshot,loading}=useLiveFranchiseData();
+  if(!data||loading)return <Loading/>;
   const profile=buildFranchiseProfile(data,String(params.id).toUpperCase());
   if(!profile)return <div className="card">Franchise not found.</div>;
 

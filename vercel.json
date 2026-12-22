@@ -4,6 +4,10 @@
     {
       "path": "/api/sleeper/sync",
       "schedule": "0 10 * * *"
+    },
+    {
+      "path": "/api/forecasts/snapshot",
+      "schedule": "0 16 * * *"
     }
   ]
 }

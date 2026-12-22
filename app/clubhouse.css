@@ -130,3 +130,23 @@ body,.v9Shell{background:var(--sheet)!important;color:#141f40}
 /* #_ only raises specificity above the older heading overrides. */
 :is(.awardRace,.managerRace,#_)>header h2{color:#fff!important}
 @media(max-width:700px){.stakesRow{grid-template-columns:minmax(0,1fr)}}
+
+/* #_ only raises specificity above the older overrides. */
+:is(.desktopHeader,#_) .globalSearchTrigger :is(b,kbd){color:#f4f6ff!important}
+:is(.desktopHeader,#_) .globalSearchTrigger kbd{background:#ffffff1f!important;border-color:#ffffff40!important}
+.teamPicker>div{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:10px;margin-top:16px}
+.teamPicker button,.commPickem button{min-height:48px;border:1px solid var(--rule);border-radius:10px;background:#fff;color:var(--club);font:inherit;font-weight:750;padding:10px 14px;text-align:left;cursor:pointer}
+.teamPicker button:hover,.commPickem button:hover{border-color:var(--royal);color:var(--royal)}
+.teamPicker small{display:block;font-weight:500;color:#52607a}
+.commPickem{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:14px}
+.commPickem span{font-size:13px;font-weight:750}
+@media(max-width:700px){
+  :is(.awardPlayerRows,#_),:is(.managerRace,#_){overflow-x:visible!important}
+  :is(.awardPlayerRows,#_) article{min-width:0!important;grid-template-columns:22px minmax(0,1fr) auto!important;padding-block:8px}
+  :is(.awardPlayerRows,#_) article>div:nth-of-type(2){display:none!important}
+  :is(.awardPlayerRows,#_) article>em{grid-column:3;font-size:11px!important;text-align:right}
+  :is(.awardPlayerRows,#_) article>strong{text-align:right;font-size:15px!important}
+  :is(.awardPlayerRows,#_) article>:is(span,div:first-of-type){grid-row:span 2}
+  :is(.managerRace,#_)>a{min-width:0!important;grid-template-columns:22px minmax(0,1fr) auto!important}
+  :is(.managerRace,#_) .managerFactors{display:none!important}
+}
