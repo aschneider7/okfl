@@ -1,5 +1,6 @@
 "use client";
 
+import {LeagueRefresh} from "@/components/LeagueRefresh";
 import Link from "next/link";
 import {useAuth} from "@/components/AuthProvider";
 import {useData} from "@/components/DataProvider";
@@ -19,7 +20,7 @@ const quickLinks=[
 export default function Home(){
   const {data}=useData();
   const {account}=useAuth();
-  const {dashboard,power:livePower}=useLeagueDashboard(data);
+  const {dashboard,power:livePower,status,modelLabel,loading}=useLeagueDashboard(data);
   if(!data)return <Loading/>;
 
   const archiveSeason=2025;
@@ -51,21 +52,22 @@ export default function Home(){
     <section className="homeCalmHero">
       <div className="homeCalmLead">
         <span className="homeCalmKicker"><i/>2026 league headquarters</span>
-        <h1>Everything happening<br/>in the <em>OKFL.</em></h1>
-        <p>Scores, history, rankings, trades, and draft tools in one focused view built for the people in this league.</p>
+        <h1>Inside the <em>OKFL.</em></h1>
+        <p>Follow the playoff race, check your matchup, or build your next trade.</p>
         <div className="homeCalmActions">
           <Link href={accountHref}>{accountLabel}<span>→</span></Link>
           <Link href="/live-league">View Live League</Link>
         </div>
       </div>
       <aside className="homeCalmSnapshot" aria-label="League snapshot">
-        <header><span>League snapshot</span><small>{dashboard.available?`Live · Week ${dashboard.currentWeek}`:"Archive online"}</small></header>
+        <header><span>League snapshot</span><small>{dashboard.available?`Live · Week ${dashboard.currentWeek}`:loading?"Checking…":"Archive"}</small></header>
         <div className="homeCalmLeader"><span>Power ranking leader</span><b>{powerLeader?.franchise||"—"}</b><small>{powerLeader?`${powerLeader.score} power score · ${powerLeader.tier}`:"Rankings awaiting data"}</small></div>
         <dl>
           <div><dt>Format</dt><dd>2QB PPR</dd></div>
           <div><dt>Teams</dt><dd>{data.franchises.length}</dd></div>
           <div><dt>Seasons</dt><dd>5</dd></div>
         </dl>
+        <LeagueRefresh status={status}/>
       </aside>
     </section>
 
@@ -78,8 +80,8 @@ export default function Home(){
     </nav>
 
     <section className="homeCalmHeading">
-      <div><span className="eyebrow">League intelligence</span><h2>What matters right now.</h2></div>
-      <p>Live models and the latest league activity, without the clutter.</p>
+      <div><span className="eyebrow">League intelligence</span><h2>Around the league</h2></div>
+
     </section>
 
     <section className="homeCalmNow">
@@ -92,7 +94,7 @@ export default function Home(){
           <Link href="/playoff-odds" className="homeCalmStory"><span>Postseason model</span><h3>Every path counts.</h3><p>See each franchise’s route to the playoffs.</p><b>Run the simulator →</b></Link>
         </div>
       </div>
-      <PowerRankingsPreview fallback={power} variant="homeCalm" autoRefresh={false}/>
+      <PowerRankingsPreview fallback={power} variant="homeCalm" autoRefresh={false} modelLabel={modelLabel}/>
     </section>
 
     <section className="homeCalmData">

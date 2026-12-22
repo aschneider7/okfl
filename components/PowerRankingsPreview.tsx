@@ -5,7 +5,7 @@ import {useEffect,useState} from "react";
 import type {PowerRanking} from "@/lib/powerRankings";
 import type {LivePowerSnapshot} from "@/lib/livePowerRankings";
 
-export function PowerRankingsPreview({fallback,variant="default",autoRefresh=true}:{fallback:PowerRanking[];variant?:"default"|"home9"|"homeCalm";autoRefresh?:boolean}){
+export function PowerRankingsPreview({fallback,variant="default",autoRefresh=true,modelLabel}:{fallback:PowerRanking[];variant?:"default"|"home9"|"homeCalm";autoRefresh?:boolean;modelLabel?:string}){
   const [live,setLive]=useState<LivePowerSnapshot|null>(null);
   useEffect(()=>{
     if(!autoRefresh)return;
@@ -21,7 +21,7 @@ export function PowerRankingsPreview({fallback,variant="default",autoRefresh=tru
   const rankings=(live?.rankings??fallback).slice(0,3);
 
   if(variant==="homeCalm")return <article className="homeCalmPower">
-    <header><div><span>{live?.modelLabel??"2026 preseason model"}</span><h3>Power rankings</h3></div><Link href="/power-rankings">All 10 →</Link></header>
+    <header><div><span>{live?.modelLabel||modelLabel||"2026 preseason model"}</span><h3>Power rankings</h3></div><Link href="/power-rankings">All 10 →</Link></header>
     <div>{rankings.map((team,index)=><Link href={`/franchises/${team.franchiseId}`} key={team.franchiseId}>
       <i>{String(index+1).padStart(2,"0")}</i><div><b>{team.franchise}</b><small>{team.tier} · {team.strength.label}</small></div><strong>{team.score}</strong>
     </Link>)}</div>
